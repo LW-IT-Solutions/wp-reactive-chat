@@ -2,7 +2,7 @@
 Contributors: lwitsolutions
 Tags: live chat, ai chatbot, woocommerce, customer support, order status
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
 Stable tag: 1.0.0
