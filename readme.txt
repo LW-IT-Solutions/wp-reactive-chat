@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 1.0.1
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,6 +127,16 @@ Deactivating the plugin removes its pending jobs; uninstalling also removes its 
 
 == Changelog ==
 
+= 1.1.0 =
+* The status box counts what works and what needs attention, shows the state of each row as a badge and draws the data flows between visitors' browsers, this shop and reactive.chat with their current state.
+* The section navigation stays in view and marks the section on screen.
+* A small preview of the shop page shows where the chat button appears, in which colour scheme, or that it is hidden.
+* Order fields are grouped (order, items, shipping, invoice) with a counter of the fields that may leave the shop.
+* Typed secrets can be shown before saving; saved secrets are still never shown. The consent mode choices are cards.
+* Once a setting is changed, the save bar stays at the bottom of the screen and notes the unsaved changes; test and transfer buttons show that they are working.
+* "Getting started" shows a progress ring and ticks done steps.
+* No change to what is sent, stored or loaded.
+
 = 1.0.1 =
 * Readme and settings texts describe exactly what is sent, to which host and when.
 * The service addresses under Advanced accept only reactive.chat and its subdomains.
@@ -140,6 +150,9 @@ Deactivating the plugin removes its pending jobs; uninstalling also removes its 
 * First public release: chat widget, signed identity of signed-in customers, signed customer data endpoint, import through the Action Scheduler, field selection, consent modes (WP Consent API, IAB TCF v2, JavaScript signal), private pages, status overview with endpoint test and API key check, privacy policy text, personal data eraser, HPOS and Cart/Checkout blocks compatibility.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Clearer settings page: status overview with data flows, chat button preview, grouped order fields.
 
 = 1.0.1 =
 Exact privacy texts, service addresses limited to reactive.chat, stricter consent signal.
