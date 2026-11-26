@@ -1,6 +1,7 @@
 <?php
 /**
- * Uninstall: remove options, notices and pending jobs.
+ * Uninstall: remove options, notices, the transfer marks of users and pending
+ * jobs.
  *
  * Order data imported at reactive.chat is NOT deleted by this - that would
  * need one DELETE per customer. Imported data expires there after 90 days at
@@ -16,6 +17,8 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
  * Cleans up one site.
  */
 function reactive_chat_uninstall_site() {
+	global $wpdb;
+
 	foreach ( array(
 		'reactive_chat_settings',
 		'reactive_chat_import_status',
@@ -39,13 +42,21 @@ function reactive_chat_uninstall_site() {
 		delete_transient( 'reactive_chat_notice_' . (int) $reactive_chat_user_id );
 	}
 
+	// Mark "orders of this customer were transferred" (user option of this site).
+	delete_metadata( 'user', 0, $wpdb->get_blog_prefix() . 'reactive_chat_transferred', '', true );
+
 	if ( function_exists( 'as_unschedule_all_actions' ) ) {
 		as_unschedule_all_actions( '', array(), 'reactive-chat' );
 	}
 }
 
 if ( is_multisite() && function_exists( 'get_sites' ) ) {
-	foreach ( get_sites( array( 'fields' => 'ids' ) ) as $reactive_chat_site_id ) {
+	foreach ( get_sites(
+		array(
+			'fields' => 'ids',
+			'number' => 0,
+		)
+	) as $reactive_chat_site_id ) {
 		switch_to_blog( $reactive_chat_site_id );
 		reactive_chat_uninstall_site();
 		restore_current_blog();

@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Prints in the footer exactly what the reactive.chat account shows as embed
- * code, plus the identity of a signed-in customer: first an inline queue
+ * code, plus the identity of a signed-in user: first an inline queue
  * (window.ReactiveChat stub with ReactiveChat("identify", {...})), then the
  * loader.js tag of the CDN with data-rc-site-key and async.
  *
@@ -20,10 +20,12 @@ defined( 'ABSPATH' ) || exit;
  * the consent platform itself (IAB TCF v2, consented.eu); without consent it
  * keeps nothing in localStorage. Mode "wait": the loader is NOT printed; a
  * small local script (assets/consent-gate.js) inserts it only after consent
- * from the WP Consent API, the IAB TCF v2 (purpose 1) or a JavaScript signal
- * of the site. Without consent no request goes to reactive.chat.
+ * from the chosen source: the WP Consent API, the IAB TCF v2 (purpose 1, or
+ * the platform reports that the GDPR does not apply) or a JavaScript signal
+ * of the site. Without that no request goes to reactive.chat.
  *
- * IDENTITY: only for signed-in users and only with the identity secret.
+ * IDENTITY: only for signed-in users (any role, also shop staff visiting the
+ * shop) and only with the identity secret.
  * userId = WordPress user ID, exp = now + 1 h,
  * userHash = HMAC(secret, userId . '.' . exp). The secret itself never
  * appears in the HTML. No e-mail, no name unless a developer opts in with the
@@ -94,7 +96,8 @@ final class Reactive_Chat_Frontend {
 	 */
 	public static function is_private_page() {
 		$private = false;
-		if ( function_exists( 'is_account_page' ) ) {
+		// Setting "Private pages" (on by default).
+		if ( Reactive_Chat_Options::get( 'private_pages' ) && function_exists( 'is_account_page' ) ) {
 			$private = is_account_page() || is_cart() || is_checkout() || ( function_exists( 'is_order_received_page' ) && is_order_received_page() );
 		}
 		/**
@@ -139,11 +142,8 @@ final class Reactive_Chat_Frontend {
 	 * @return string
 	 */
 	public static function loader_src() {
-		$cdn = Reactive_Chat_Options::sanitize_https_url( Reactive_Chat_Options::get( 'cdn_base' ) );
-		if ( '' === $cdn ) {
-			$cdn = Reactive_Chat_Options::DEFAULT_CDN_BASE;
-		}
-		return $cdn . '/loader.js';
+		// Always on reactive.chat or one of its subdomains (checked in cdn_base()).
+		return Reactive_Chat_Options::cdn_base() . '/loader.js';
 	}
 
 	/**
@@ -156,7 +156,7 @@ final class Reactive_Chat_Frontend {
 		$attributes = array(
 			'data-rc-site-key' => Reactive_Chat_Options::sanitize_site_key( Reactive_Chat_Options::get( 'site_key' ) ),
 		);
-		$ws = Reactive_Chat_Options::sanitize_https_url( Reactive_Chat_Options::get( 'ws_url' ), 'wss' );
+		$ws = Reactive_Chat_Options::ws_url();
 		if ( '' !== $ws ) {
 			$attributes['data-rc-ws-url'] = $ws . '/';
 		}

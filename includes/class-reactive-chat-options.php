@@ -50,6 +50,9 @@ final class Reactive_Chat_Options {
 	/** Categories of the WP Consent API. */
 	const CONSENT_CATEGORIES = array( 'functional', 'preferences', 'statistics-anonymous', 'statistics', 'marketing' );
 
+	/** The only host (with its subdomains) the plugin sends data to or loads scripts from. */
+	const SERVICE_HOST = 'reactive.chat';
+
 	const DEFAULT_BASE_URL = 'https://reactive.chat';
 	const DEFAULT_CDN_BASE = 'https://cdn.reactive.chat';
 
@@ -184,8 +187,53 @@ final class Reactive_Chat_Options {
 	 */
 	public static function push_enabled() {
 		return in_array( self::get( 'mode' ), array( 'import', 'beide' ), true )
-			&& '' !== self::secret( self::SECRET_API_KEY )
-			&& '' !== (string) self::get( 'base_url' );
+			&& '' !== self::secret( self::SECRET_API_KEY );
+	}
+
+	// ---------------------------------------------------------------------
+	// Service addresses. Only reactive.chat and its subdomains are ever used:
+	// a stored value on any other host (e.g. from an older version) is ignored
+	// and the default address is used instead.
+	// ---------------------------------------------------------------------
+
+	/**
+	 * Base address of the reactive.chat API (import, key check).
+	 *
+	 * @return string
+	 */
+	public static function base_url() {
+		$url = self::sanitize_https_url( self::get( 'base_url' ) );
+		return '' !== $url ? $url : self::DEFAULT_BASE_URL;
+	}
+
+	/**
+	 * Base address the widget loader is loaded from.
+	 *
+	 * @return string
+	 */
+	public static function cdn_base() {
+		$url = self::sanitize_https_url( self::get( 'cdn_base' ) );
+		return '' !== $url ? $url : self::DEFAULT_CDN_BASE;
+	}
+
+	/**
+	 * WebSocket address for the widget ('' = the widget's default).
+	 *
+	 * @return string
+	 */
+	public static function ws_url() {
+		return self::sanitize_https_url( self::get( 'ws_url' ), 'wss' );
+	}
+
+	/**
+	 * Is this host reactive.chat or one of its subdomains?
+	 *
+	 * @param mixed $host Host name.
+	 * @return bool
+	 */
+	public static function is_service_host( $host ) {
+		$host = is_string( $host ) ? strtolower( $host ) : '';
+		return 1 === preg_match( '/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*' . preg_quote( self::SERVICE_HOST, '/' ) . '$/', $host );
 	}
 
 	// ---------------------------------------------------------------------
@@ -247,8 +295,9 @@ final class Reactive_Chat_Options {
 	}
 
 	/**
-	 * An https (or wss) address without credentials, query and fragment, and
-	 * without a trailing slash. Otherwise ''.
+	 * An https (or wss) address on reactive.chat or one of its subdomains,
+	 * without credentials, query and fragment, and without a trailing slash.
+	 * Otherwise ''.
 	 *
 	 * @param mixed  $value   Input.
 	 * @param string $schemes 'https' or 'wss'.
@@ -267,6 +316,9 @@ final class Reactive_Chat_Options {
 			return '';
 		}
 		if ( isset( $parts['user'] ) || isset( $parts['pass'] ) || isset( $parts['query'] ) || isset( $parts['fragment'] ) ) {
+			return '';
+		}
+		if ( ! self::is_service_host( $parts['host'] ) ) {
 			return '';
 		}
 		return rtrim( $value, '/' );

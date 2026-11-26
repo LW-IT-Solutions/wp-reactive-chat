@@ -2,8 +2,8 @@
 /**
  * Plugin Name:          reactive.chat for WooCommerce
  * Plugin URI:           https://reactive.chat/en/p/docs
- * Description:          Live chat with an AI assistant for WooCommerce. Embeds the reactive.chat widget, signs the identity of logged-in customers and lets the assistant answer order questions - only ever for the signed-in customer.
- * Version:              1.0.0
+ * Description:          Live chat with an AI assistant for WooCommerce. Embeds the reactive.chat widget, signs the identity of logged-in users and lets the assistant answer order questions - only ever for the signed-in customer.
+ * Version:              1.0.1
  * Requires at least:    6.5
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -35,7 +35,7 @@ defined( 'ABSPATH' ) || exit;
  *   Admin        WooCommerce -> reactive.chat
  */
 
-define( 'REACTIVE_CHAT_VERSION', '1.0.0' );
+define( 'REACTIVE_CHAT_VERSION', '1.0.1' );
 define( 'REACTIVE_CHAT_FILE', __FILE__ );
 define( 'REACTIVE_CHAT_DIR', __DIR__ );
 
@@ -65,6 +65,9 @@ add_action(
 		}
 	}
 );
+
+// Deactivation removes the pending jobs (import, retries, bulk pages, DELETE).
+register_deactivation_hook( REACTIVE_CHAT_FILE, array( 'Reactive_Chat_Import', 'deactivate' ) );
 
 Reactive_Chat_Rest::init();
 Reactive_Chat_Import::init();

@@ -10,9 +10,16 @@
  *   source    'wp_consent_api' | 'tcf' | 'event'
  *   category  WP Consent API category (source 'wp_consent_api')
  *
- * Every source also accepts the JavaScript signal of the site:
+ * Only with the source 'event' the site gives the signal itself:
  *   window.reactiveChatConsent( true )   or   ( false ) to withdraw
  *   document.dispatchEvent( new CustomEvent( 'reactive-chat:consent', { detail: true } ) )
+ * Only the value true counts as consent and only false as a withdrawal; any
+ * other value (also an event without detail) is ignored. With the sources
+ * 'wp_consent_api' and 'tcf' the signal is not registered at all, so no other
+ * script can bypass the chosen consent platform.
+ *
+ * With the source 'tcf' the widget also loads when the consent platform
+ * reports that the GDPR does not apply to the visitor (gdprApplies false).
  */
 ( function ( w, d ) {
 	'use strict';
@@ -59,21 +66,22 @@
 		}
 	}
 
+	// true = consent, false = withdrawal, anything else is ignored.
 	function signal( granted ) {
-		if ( granted === false ) {
-			withdraw();
-		} else {
+		if ( granted === true ) {
 			load();
+		} else if ( granted === false ) {
+			withdraw();
 		}
 	}
 
-	// The site's own signal works with every source.
-	w.reactiveChatConsent = signal;
-	d.addEventListener( 'reactive-chat:consent', function ( e ) {
-		signal( e && e.detail === false ? false : true );
-	} );
-
-	if ( c.source === 'wp_consent_api' ) {
+	if ( c.source === 'event' ) {
+		// The site's own signal - only when it is the chosen consent source.
+		w.reactiveChatConsent = signal;
+		d.addEventListener( 'reactive-chat:consent', function ( e ) {
+			signal( e ? e.detail : undefined );
+		} );
+	} else if ( c.source === 'wp_consent_api' ) {
 		var category = typeof c.category === 'string' ? c.category : 'functional';
 		var check = function () {
 			return typeof w.wp_has_consent === 'function' && w.wp_has_consent( category );

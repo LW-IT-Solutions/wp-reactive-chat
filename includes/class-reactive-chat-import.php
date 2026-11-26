@@ -27,9 +27,16 @@ defined( 'ABSPATH' ) || exit;
  * (wrong key, no paid plan, import switched off in the project) are not
  * retried - retrying does not make them better.
  *
- * Deleted customer: DELETE, even if the import has been switched off since
- * (reactive.chat always accepts DELETE). A pending PUT for a deleted customer
- * sends nothing and triggers the DELETE instead.
+ * DELETE only for a customer whose orders this shop has transferred before:
+ * a successful PUT marks the user (user option TRANSFERRED, per site). When
+ * such a user is deleted or a personal data erasure request for them is
+ * processed, a DELETE is sent - also if the import has been switched off since
+ * (reactive.chat always accepts DELETE), as long as an API key is saved. Users
+ * without the mark (never transferred) cause no request. A pending PUT for a
+ * deleted customer sends nothing.
+ *
+ * The base address is always reactive.chat or one of its subdomains
+ * (Reactive_Chat_Options::base_url()).
  */
 final class Reactive_Chat_Import {
 
@@ -37,6 +44,9 @@ final class Reactive_Chat_Import {
 	const HOOK_DELETE = 'reactive_chat_import_delete';
 	const HOOK_BULK   = 'reactive_chat_import_bulk';
 	const GROUP       = 'reactive-chat';
+
+	/** User option (per site): time of the first successful transfer of this customer. */
+	const TRANSFERRED = 'reactive_chat_transferred';
 
 	/** Delays of the retries, seconds. */
 	const RETRY = array( 60, 300, 1800, 7200, 43200 );
@@ -171,21 +181,40 @@ final class Reactive_Chat_Import {
 	}
 
 	/**
-	 * Queues a DELETE for a customer. Needs only key and base address, not the
-	 * mode.
+	 * Queues a DELETE for a customer whose orders were transferred before.
+	 * Needs the API key, not the mode. Must be called while the user still
+	 * exists (the mark is read from the user's data).
 	 *
 	 * @param int $user_id Customer.
+	 * @return bool Queued (or already pending)?
 	 */
 	public static function queue_delete( $user_id ) {
 		$user_id = (int) $user_id;
-		if ( $user_id <= 0 || ! self::can_delete() || ! function_exists( 'as_enqueue_async_action' ) ) {
-			return;
+		if ( $user_id <= 0 || ! self::can_delete() || ! self::was_transferred( $user_id ) || ! function_exists( 'as_enqueue_async_action' ) ) {
+			return false;
 		}
 		$args = array( $user_id, 0 );
-		if ( self::pending( self::HOOK_DELETE, $args ) ) {
-			return;
+		if ( ! self::pending( self::HOOK_DELETE, $args ) ) {
+			as_enqueue_async_action( self::HOOK_DELETE, $args, self::GROUP );
 		}
-		as_enqueue_async_action( self::HOOK_DELETE, $args, self::GROUP );
+		return true;
+	}
+
+	/**
+	 * Have orders of this customer been transferred to reactive.chat?
+	 *
+	 * @param int $user_id Customer.
+	 * @return bool
+	 */
+	public static function was_transferred( $user_id ) {
+		return absint( get_user_option( self::TRANSFERRED, (int) $user_id ) ) > 0;
+	}
+
+	/** Deactivation: remove the pending jobs of this plugin. */
+	public static function deactivate() {
+		if ( function_exists( 'as_unschedule_all_actions' ) ) {
+			as_unschedule_all_actions( '', array(), self::GROUP );
+		}
 	}
 
 	/**
@@ -244,9 +273,9 @@ final class Reactive_Chat_Import {
 		if ( $user_id <= 0 || ! Reactive_Chat_Options::push_enabled() ) {
 			return;
 		}
-		// Customer deleted in the meantime: send nothing, delete instead.
+		// Customer deleted in the meantime: send nothing. If orders had been
+		// transferred before, the deletion of the user already queued the DELETE.
 		if ( ! get_userdata( $user_id ) ) {
-			self::queue_delete( $user_id );
 			return;
 		}
 		$orders = Reactive_Chat_Orders::for_customer( $user_id, '', Reactive_Chat_Options::fields() );
@@ -319,7 +348,7 @@ final class Reactive_Chat_Import {
 	 * @return string
 	 */
 	public static function endpoint( $user_id ) {
-		$url     = rtrim( (string) Reactive_Chat_Options::get( 'base_url' ), '/' ) . '/v1/kundendaten/' . rawurlencode( (string) $user_id );
+		$url     = Reactive_Chat_Options::base_url() . '/v1/kundendaten/' . rawurlencode( (string) $user_id );
 		$project = (string) Reactive_Chat_Options::get( 'project_id' );
 		if ( '' !== $project ) {
 			$url .= '?project_id=' . rawurlencode( $project );
@@ -352,11 +381,11 @@ final class Reactive_Chat_Import {
 		$error   = '';
 		$decoded = json_decode( (string) $body, true );
 		if ( is_array( $decoded ) && isset( $decoded['error']['code'] ) && is_string( $decoded['error']['code'] ) ) {
-			$error = $decoded['error']['code'];
+			$error = sanitize_key( $decoded['error']['code'] );
 		} elseif ( is_array( $decoded ) && isset( $decoded['error'] ) && is_string( $decoded['error'] ) ) {
-			$error = $decoded['error'];
+			$error = sanitize_key( $decoded['error'] );
 		}
-		return substr( (string) preg_replace( '/[^a-z0-9_]/', '', strtolower( $error ) ), 0, 40 );
+		return substr( $error, 0, 40 );
 	}
 
 	/**
@@ -385,13 +414,21 @@ final class Reactive_Chat_Import {
 		$code     = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
 		$error    = '';
 		if ( is_wp_error( $response ) ) {
-			$error = substr( (string) preg_replace( '/[^a-z0-9_]/', '', strtolower( (string) $response->get_error_code() ) ), 0, 40 );
+			$error = substr( sanitize_key( (string) $response->get_error_code() ), 0, 40 );
 		} elseif ( $code < 200 || $code > 299 ) {
 			$error = self::error_code( wp_remote_retrieve_body( $response ) );
 		}
 
 		$retry = 0 === $code || 429 === $code || $code >= 500;
 		$ok    = $code >= 200 && $code <= 299;
+
+		// Mark the customer as transferred (only DELETE for marked customers)
+		// and remove the mark once the data has been deleted there.
+		if ( $ok && 'PUT' === $method && get_userdata( $user_id ) && ! self::was_transferred( $user_id ) ) {
+			update_user_option( $user_id, self::TRANSFERRED, time() );
+		} elseif ( $ok && 'DELETE' === $method && get_userdata( $user_id ) ) {
+			delete_user_option( $user_id, self::TRANSFERRED );
+		}
 		if ( ! $ok && $retry && $attempt < count( self::RETRY ) && function_exists( 'as_schedule_single_action' ) ) {
 			as_schedule_single_action( time() + self::RETRY[ $attempt ], $hook, array( $user_id, $attempt + 1 ), self::GROUP );
 		} elseif ( ! $ok && function_exists( 'wc_get_logger' ) ) {
@@ -418,13 +455,13 @@ final class Reactive_Chat_Import {
 	}
 
 	/**
-	 * May data be deleted? Key and base address are enough.
+	 * May data be deleted? An API key is enough (the base address always has
+	 * a valid value).
 	 *
 	 * @return bool
 	 */
 	private static function can_delete() {
-		return '' !== Reactive_Chat_Options::secret( Reactive_Chat_Options::SECRET_API_KEY )
-			&& '' !== (string) Reactive_Chat_Options::get( 'base_url' );
+		return '' !== Reactive_Chat_Options::secret( Reactive_Chat_Options::SECRET_API_KEY );
 	}
 
 	// ---------------------------------------------------------------------
@@ -453,10 +490,9 @@ final class Reactive_Chat_Import {
 	 * @return array
 	 */
 	public static function erase( $email, $page = 1 ) {
-		$user     = get_user_by( 'email', $email );
+		$user     = is_string( $email ) ? get_user_by( 'email', sanitize_email( $email ) ) : false;
 		$messages = array();
-		if ( $user && self::can_delete() ) {
-			self::queue_delete( (int) $user->ID );
+		if ( $user && self::queue_delete( (int) $user->ID ) ) {
 			$messages[] = __( 'Deletion of the imported order data at reactive.chat has been queued.', 'reactive-chat' );
 		}
 		return array(

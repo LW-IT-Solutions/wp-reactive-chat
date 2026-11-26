@@ -176,8 +176,9 @@ final class Reactive_Chat_Diagnostics {
 	 */
 	public static function check_key() {
 		$key  = Reactive_Chat_Options::secret( Reactive_Chat_Options::SECRET_API_KEY );
-		$base = rtrim( (string) Reactive_Chat_Options::get( 'base_url' ), '/' );
-		if ( '' === $key || '' === $base ) {
+		// Always reactive.chat or one of its subdomains.
+		$base = Reactive_Chat_Options::base_url();
+		if ( '' === $key ) {
 			return self::outcome( false, 0, __( 'No API key is set.', 'reactive-chat' ) );
 		}
 		$response = wp_remote_get(
@@ -201,10 +202,12 @@ final class Reactive_Chat_Diagnostics {
 			/* translators: %d: HTTP status code */
 			return self::outcome( false, $code, sprintf( __( 'Unexpected answer from reactive.chat (HTTP %d).', 'reactive-chat' ), $code ) );
 		}
+		// The answer of the service is sanitized where it is read: scopes are
+		// only compared, the two names are stored and shown on the page.
 		$me        = $data['data'];
-		$scopes    = isset( $me['key']['scopes'] ) && is_array( $me['key']['scopes'] ) ? $me['key']['scopes'] : array();
-		$workspace = isset( $me['workspace']['name'] ) && is_string( $me['workspace']['name'] ) ? Reactive_Chat_Schema::text( $me['workspace']['name'], 80 ) : '';
-		$key_name  = isset( $me['key']['name'] ) && is_string( $me['key']['name'] ) ? Reactive_Chat_Schema::text( $me['key']['name'], 80 ) : '';
+		$scopes    = isset( $me['key']['scopes'] ) && is_array( $me['key']['scopes'] ) ? array_map( 'sanitize_text_field', array_filter( $me['key']['scopes'], 'is_string' ) ) : array();
+		$workspace = isset( $me['workspace']['name'] ) && is_string( $me['workspace']['name'] ) ? Reactive_Chat_Schema::text( sanitize_text_field( $me['workspace']['name'] ), 80 ) : '';
+		$key_name  = isset( $me['key']['name'] ) && is_string( $me['key']['name'] ) ? Reactive_Chat_Schema::text( sanitize_text_field( $me['key']['name'] ), 80 ) : '';
 		$extra     = array(
 			'workspace' => (string) $workspace,
 			'key_name'  => (string) $key_name,
@@ -272,7 +275,7 @@ final class Reactive_Chat_Diagnostics {
 
 		// Identity.
 		if ( '' !== Reactive_Chat_Options::secret( Reactive_Chat_Options::SECRET_IDENT ) ) {
-			$rows[] = self::row( 'ok', __( 'Signed-in customers', 'reactive-chat' ), __( 'Customer IDs are signed for one hour per page view.', 'reactive-chat' ) );
+			$rows[] = self::row( 'ok', __( 'Signed-in customers', 'reactive-chat' ), __( 'The user IDs of signed-in users are signed for one hour per page view.', 'reactive-chat' ) );
 		} elseif ( 'aus' !== $mode ) {
 			$rows[] = self::row( 'error', __( 'Signed-in customers', 'reactive-chat' ), __( 'No identity secret: reactive.chat cannot confirm customers, so the assistant never sees order data.', 'reactive-chat' ) );
 		} else {

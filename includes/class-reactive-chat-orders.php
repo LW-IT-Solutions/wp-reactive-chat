@@ -183,13 +183,14 @@ final class Reactive_Chat_Orders {
 		if ( is_array( $items ) && array() !== $items ) {
 			$last = end( $items );
 			if ( is_array( $last ) ) {
+				// Meta of another plugin: sanitized where it is read.
 				$provider = '';
 				if ( ! empty( $last['custom_tracking_provider'] ) && is_string( $last['custom_tracking_provider'] ) ) {
-					$provider = $last['custom_tracking_provider'];
+					$provider = sanitize_text_field( $last['custom_tracking_provider'] );
 				} elseif ( ! empty( $last['tracking_provider'] ) && is_string( $last['tracking_provider'] ) ) {
-					$provider = self::provider_name( $last['tracking_provider'] );
+					$provider = self::provider_name( sanitize_text_field( $last['tracking_provider'] ) );
 				}
-				$number                = isset( $last['tracking_number'] ) && is_scalar( $last['tracking_number'] ) ? (string) $last['tracking_number'] : '';
+				$number                = isset( $last['tracking_number'] ) && is_scalar( $last['tracking_number'] ) ? sanitize_text_field( (string) $last['tracking_number'] ) : '';
 				$out['dienst']         = $provider;
 				$out['sendungsnummer'] = $number;
 				if ( '' !== $number ) {
@@ -204,22 +205,34 @@ final class Reactive_Chat_Orders {
 			if ( is_array( $shipments ) && array() !== $shipments ) {
 				$shipment = end( $shipments );
 				if ( is_object( $shipment ) ) {
+					// Values of another plugin: sanitized where they are read.
 					if ( method_exists( $shipment, 'get_tracking_id' ) ) {
-						$out['sendungsnummer'] = (string) $shipment->get_tracking_id();
+						$out['sendungsnummer'] = self::foreign_text( $shipment->get_tracking_id() );
 					}
 					if ( method_exists( $shipment, 'get_shipping_provider_title' ) ) {
-						$out['dienst'] = (string) $shipment->get_shipping_provider_title();
+						$out['dienst'] = self::foreign_text( $shipment->get_shipping_provider_title() );
 					} elseif ( method_exists( $shipment, 'get_shipping_provider' ) ) {
-						$out['dienst'] = (string) $shipment->get_shipping_provider();
+						$out['dienst'] = self::foreign_text( $shipment->get_shipping_provider() );
 					}
 					if ( method_exists( $shipment, 'get_status' ) ) {
-						$status        = (string) $shipment->get_status();
-						$out['status'] = function_exists( 'wc_gzd_get_shipment_status_name' ) ? (string) wc_gzd_get_shipment_status_name( $status ) : $status;
+						$status        = sanitize_key( self::foreign_text( $shipment->get_status() ) );
+						$out['status'] = function_exists( 'wc_gzd_get_shipment_status_name' ) ? self::foreign_text( wc_gzd_get_shipment_status_name( $status ) ) : $status;
 					}
 				}
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * A value from another plugin as sanitized single-line text ('' for
+	 * anything that is not a scalar).
+	 *
+	 * @param mixed $value Value.
+	 * @return string
+	 */
+	private static function foreign_text( $value ) {
+		return is_scalar( $value ) ? sanitize_text_field( (string) $value ) : '';
 	}
 
 	/**
@@ -251,21 +264,19 @@ final class Reactive_Chat_Orders {
 	 * @return array
 	 */
 	private static function invoice( $order ) {
+		// Meta and values of invoice plugins: sanitized where they are read.
 		$number = '';
 		$data   = $order->get_meta( '_wcpdf_invoice_number_data', true );
 		if ( is_array( $data ) && isset( $data['formatted_number'] ) && is_scalar( $data['formatted_number'] ) ) {
-			$number = (string) $data['formatted_number'];
+			$number = self::foreign_text( $data['formatted_number'] );
 		}
 		if ( '' === $number ) {
-			$plain = $order->get_meta( '_wcpdf_invoice_number', true );
-			if ( is_scalar( $plain ) ) {
-				$number = (string) $plain;
-			}
+			$number = self::foreign_text( $order->get_meta( '_wcpdf_invoice_number', true ) );
 		}
 		if ( '' === $number && function_exists( 'wc_gzdp_get_order_last_invoice' ) ) {
 			$invoice = wc_gzdp_get_order_last_invoice( $order );
 			if ( is_object( $invoice ) && method_exists( $invoice, 'get_formatted_number' ) ) {
-				$number = (string) $invoice->get_formatted_number();
+				$number = self::foreign_text( $invoice->get_formatted_number() );
 			}
 		}
 

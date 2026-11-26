@@ -24,9 +24,14 @@ defined( 'ABSPATH' ) || exit;
  * parameters, and those are not signed. The logged-in session (cookie) plays
  * no role either - the endpoint never asks get_current_user_id().
  *
+ * The route still declares its fields as args (type check and sanitizing
+ * callbacks), and the values from the signed body are sanitized with the same
+ * WordPress functions where they are read (read_body()), before any use.
+ *
  * reactive.chat only sends user IDs it received in a valid, unexpired userHash
- * signed by this shop (identify()). The endpoint secret proves the caller is
- * reactive.chat; the userHash proves the visitor is that customer.
+ * signed by this shop (identify()); reactive.chat checks that userHash on its
+ * servers. This endpoint checks the endpoint signature, which proves the
+ * caller is reactive.chat, and then trusts the user ID in the signed body.
  */
 final class Reactive_Chat_Rest {
 
@@ -53,7 +58,76 @@ final class Reactive_Chat_Rest {
 				'methods'             => 'POST',
 				'callback'            => array( __CLASS__, 'handle' ),
 				'permission_callback' => array( __CLASS__, 'permission' ),
+				'args'                => self::args(),
 			)
+		);
+	}
+
+	/**
+	 * The fields of the request body.
+	 *
+	 * @return array
+	 */
+	public static function args() {
+		$text = array(
+			'type'              => array( 'string', 'integer', 'null' ),
+			'validate_callback' => array( __CLASS__, 'validate_field' ),
+			'sanitize_callback' => 'sanitize_text_field',
+		);
+		$key  = array(
+			'type'              => array( 'string', 'null' ),
+			'validate_callback' => array( __CLASS__, 'validate_field' ),
+			'sanitize_callback' => 'sanitize_key',
+		);
+		return array(
+			'user_id'  => $text + array( 'description' => 'WordPress user ID of the customer, signed by this shop.' ),
+			'anliegen' => $key + array( 'description' => 'Kind of question, e.g. bestellung or test.' ),
+			'referenz' => $text + array( 'description' => 'Order, invoice or tracking number from the chat (a filter only).' ),
+			'sprache'  => $key + array( 'description' => 'Language code of the visitor, e.g. de or es-mx.' ),
+			'nonce'    => $text + array( 'description' => 'One-time value against replays.' ),
+		);
+	}
+
+	/**
+	 * A body field is a string, an integer or null - never an array or object.
+	 *
+	 * @param mixed $value Value.
+	 * @return bool
+	 */
+	public static function validate_field( $value ) {
+		return null === $value || is_string( $value ) || is_int( $value );
+	}
+
+	/**
+	 * Reads the signed body and sanitizes every field that is used.
+	 *
+	 * @param string $body Raw request body.
+	 * @return array|null { user_id, anliegen, referenz, sprache, nonce } as strings; null = no JSON object.
+	 */
+	public static function read_body( $body ) {
+		$data = json_decode( (string) $body, true );
+		return is_array( $data ) ? self::clean( $data ) : null;
+	}
+
+	/**
+	 * The used fields of a decoded body, sanitized.
+	 *
+	 * @param array $data Decoded body.
+	 * @return array
+	 */
+	public static function clean( array $data ) {
+		$text = static function ( $key ) use ( $data ) {
+			return isset( $data[ $key ] ) && ( is_string( $data[ $key ] ) || is_int( $data[ $key ] ) ) ? sanitize_text_field( (string) $data[ $key ] ) : '';
+		};
+		$key  = static function ( $name ) use ( $data ) {
+			return isset( $data[ $name ] ) && is_string( $data[ $name ] ) ? sanitize_key( $data[ $name ] ) : '';
+		};
+		return array(
+			'user_id'  => $text( 'user_id' ),
+			'anliegen' => $key( 'anliegen' ),
+			'referenz' => $text( 'referenz' ),
+			'sprache'  => $key( 'sprache' ),
+			'nonce'    => $text( 'nonce' ),
 		);
 	}
 
@@ -94,11 +168,11 @@ final class Reactive_Chat_Rest {
 			// it was the time, the format or the value.
 			return new WP_Error( 'rc_signature', __( 'Invalid or expired signature.', 'reactive-chat' ), array( 'status' => 401 ) );
 		}
-		$data = json_decode( $body, true );
-		if ( ! is_array( $data ) ) {
+		$data = self::read_body( $body );
+		if ( null === $data ) {
 			return new WP_Error( 'rc_bad_json', __( 'The request body is not valid JSON.', 'reactive-chat' ), array( 'status' => 400 ) );
 		}
-		if ( ! Reactive_Chat_Nonce::claim( isset( $data['nonce'] ) ? $data['nonce'] : null ) ) {
+		if ( ! Reactive_Chat_Nonce::claim( $data['nonce'] ) ) {
 			return new WP_Error( 'rc_replay', __( 'This request was already processed.', 'reactive-chat' ), array( 'status' => 409 ) );
 		}
 		return true;
@@ -111,8 +185,8 @@ final class Reactive_Chat_Rest {
 	 * @return WP_REST_Response
 	 */
 	public static function handle( $request ) {
-		$data     = json_decode( (string) $request->get_body(), true );
-		$response = new WP_REST_Response( self::answer( is_array( $data ) ? $data : array(), Reactive_Chat_Options::fields() ), 200 );
+		$data     = self::read_body( (string) $request->get_body() );
+		$response = new WP_REST_Response( self::answer( null !== $data ? $data : array(), Reactive_Chat_Options::fields() ), 200 );
 		$response->header( 'Cache-Control', 'no-store, private' );
 		return $response;
 	}
@@ -120,14 +194,15 @@ final class Reactive_Chat_Rest {
 	/**
 	 * The core of the answer, without HTTP.
 	 *
-	 * @param array    $data   The signed body.
+	 * @param array    $data   The signed body (decoded; sanitized again here).
 	 * @param string[] $fields Effective paths.
 	 * @return array { bestellungen: array[] }
 	 */
 	public static function answer( array $data, array $fields ) {
 		$empty   = array( 'bestellungen' => array() );
-		$user_id = isset( $data['user_id'] ) && ( is_string( $data['user_id'] ) || is_int( $data['user_id'] ) ) ? (string) $data['user_id'] : '';
-		$concern = isset( $data['anliegen'] ) && is_string( $data['anliegen'] ) ? $data['anliegen'] : '';
+		$data    = self::clean( $data );
+		$user_id = $data['user_id'];
+		$concern = $data['anliegen'];
 
 		// The test button in the account (and the self-test of this plugin):
 		// signature and reachability only, no data.
@@ -138,17 +213,18 @@ final class Reactive_Chat_Rest {
 		if ( ! preg_match( '/^[1-9][0-9]{0,19}$/', $user_id ) ) {
 			return $empty;
 		}
-		$reference = Reactive_Chat_Schema::normalize_reference( isset( $data['referenz'] ) ? $data['referenz'] : '' );
+		$user_id   = absint( $user_id );
+		$reference = Reactive_Chat_Schema::normalize_reference( $data['referenz'] );
 
 		$switched = false;
-		$locale   = self::locale_for( isset( $data['sprache'] ) ? $data['sprache'] : '' );
+		$locale   = self::locale_for( $data['sprache'] );
 		if ( '' !== $locale && function_exists( 'switch_to_locale' ) ) {
 			// Status names ("Completed", "Abgeschlossen", ...) in the visitor's
 			// language, if the language pack is installed.
 			$switched = switch_to_locale( $locale );
 		}
 		try {
-			$orders = Reactive_Chat_Orders::for_customer( (int) $user_id, $reference, $fields );
+			$orders = Reactive_Chat_Orders::for_customer( $user_id, $reference, $fields );
 		} finally {
 			if ( $switched ) {
 				restore_previous_locale();
