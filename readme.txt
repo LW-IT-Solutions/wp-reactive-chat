@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,6 +127,15 @@ Deactivating the plugin removes its pending jobs; uninstalling also removes its 
 
 == Changelog ==
 
+= 1.2.0 =
+* Order data: an example order shows which values reach the assistant and which stay in the shop, and follows the field selection as it changes (made-up values, no order of the shop is read).
+* Privacy and consent: a diagram of what happens on a visit, for "Automatic" and "Only after consent", with the chosen consent source.
+* The chat button preview also shows a fixed bar at the bottom edge (the button moves above it when that option is on) and the checkout page.
+* Site key, secrets, project ID and the service addresses are checked while typing, with the same rules as on saving.
+* The save bar names the sections with unsaved changes as links; "Discard changes" restores the loaded values after a confirmation in the plugin's own dialog.
+* Select fields no longer put their arrow right next to the text.
+* No change to what is sent, stored or loaded.
+
 = 1.1.0 =
 * The status box counts what works and what needs attention, shows the state of each row as a badge and draws the data flows between visitors' browsers, this shop and reactive.chat with their current state.
 * The section navigation stays in view and marks the section on screen.
@@ -150,6 +159,9 @@ Deactivating the plugin removes its pending jobs; uninstalling also removes its 
 * First public release: chat widget, signed identity of signed-in customers, signed customer data endpoint, import through the Action Scheduler, field selection, consent modes (WP Consent API, IAB TCF v2, JavaScript signal), private pages, status overview with endpoint test and API key check, privacy policy text, personal data eraser, HPOS and Cart/Checkout blocks compatibility.
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Example of the order data the assistant receives, consent diagram, extended chat button preview, checks while typing.
 
 = 1.1.0 =
 Clearer settings page: status overview with data flows, chat button preview, grouped order fields.

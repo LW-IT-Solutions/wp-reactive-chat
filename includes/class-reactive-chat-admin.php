@@ -92,6 +92,27 @@ final class Reactive_Chat_Admin {
 				'left'    => __( 'Preview: chat button bottom left.', 'reactive-chat' ),
 				'nobtn'   => __( 'Preview: no chat button, the chat opens from your own links.', 'reactive-chat' ),
 				'working' => __( 'Working…', 'reactive-chat' ),
+				// 1.2.0: preview, checks while typing, unsaved changes.
+				'checkout'      => __( 'Checkout: no chat.', 'reactive-chat' ),
+				'checkoutOn'    => __( 'Checkout: chat as on every page.', 'reactive-chat' ),
+				'barAvoid'      => __( 'The button moves above fixed bars at the bottom edge.', 'reactive-chat' ),
+				'barOver'       => __( 'The button may cover fixed bars at the bottom edge.', 'reactive-chat' ),
+				'ok'            => __( 'Looks right.', 'reactive-chat' ),
+				'badKey'        => __( 'A site key has 8 to 64 letters, digits, - or _. It is not saved like this.', 'reactive-chat' ),
+				'badSecret'     => __( 'A secret has 16 to 256 characters without spaces. It is not saved like this.', 'reactive-chat' ),
+				'noRckd'        => __( 'Endpoint secrets from reactive.chat start with rckd_ - check that the right value was copied.', 'reactive-chat' ),
+				'badProject'    => __( 'The project ID is a number. It is not saved like this.', 'reactive-chat' ),
+				/* translators: %s: URL scheme, https or wss */
+				'badUrl'        => __( 'Only %s addresses on reactive.chat or one of its subdomains, without query. Otherwise the default is used.', 'reactive-chat' ),
+				/* translators: %s: list of sections, e.g. "Chat widget, Order data" */
+				'dirtyIn'       => __( 'Unsaved changes in: %s', 'reactive-chat' ),
+				'discardAsk'    => __( 'Discard all changes since the page was loaded? The saved settings stay as they are.', 'reactive-chat' ),
+				'discard'       => __( 'Discard changes', 'reactive-chat' ),
+				'cancel'        => __( 'Cancel', 'reactive-chat' ),
+				'discarded'     => __( 'Changes discarded.', 'reactive-chat' ),
+				'noSource'      => __( 'the consent source', 'reactive-chat' ),
+				'sent'          => __( 'sent', 'reactive-chat' ),
+				'stays'         => __( 'stays in the shop', 'reactive-chat' ),
 			)
 		);
 	}
@@ -542,6 +563,92 @@ final class Reactive_Chat_Admin {
 		echo '</ul></div>';
 	}
 
+	/**
+	 * What happens on a visit, as steps: with "Only after consent" nothing
+	 * connects to reactive.chat before the consent source says yes; with
+	 * "Automatic" the widget loads and asks the consent platform before it
+	 * stores anything. admin.js follows the radio buttons and the source.
+	 *
+	 * @param string $mode Saved consent mode.
+	 */
+	private static function consent_flow( $mode ) {
+		$labels = Reactive_Chat_Diagnostics::consent_source_labels();
+		$source = (string) Reactive_Chat_Options::get( 'consent_source' );
+		$name   = isset( $labels[ $source ] ) ? $labels[ $source ] : __( 'the consent source', 'reactive-chat' );
+		echo '<div class="rc-cflow-wrap"><h3>' . esc_html__( 'What happens on a visit', 'reactive-chat' ) . '</h3>';
+		echo '<ol class="rc-cflow" id="rc-cflow" data-mode="' . esc_attr( 'wait' === $mode ? 'wait' : 'auto' ) . '">';
+		echo '<li class="rc-cstep"><span class="dashicons dashicons-admin-site-alt3" aria-hidden="true"></span>' . esc_html__( 'A visitor opens a shop page', 'reactive-chat' ) . '</li>';
+		echo '<li class="rc-cstep rc-c-auto"><span class="dashicons dashicons-format-chat" aria-hidden="true"></span>' . esc_html__( 'The widget loads from reactive.chat', 'reactive-chat' ) . '</li>';
+		echo '<li class="rc-cstep rc-c-wait"><span class="dashicons dashicons-lock" aria-hidden="true"></span><span>' . esc_html__( 'Waiting for', 'reactive-chat' ) . ' <b class="rc-c-source">' . esc_html( $name ) . '</b></span></li>';
+		echo '<li class="rc-cend">';
+		echo '<span class="rc-cway rc-cyes"><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span><span><b>' . esc_html__( 'Consent:', 'reactive-chat' ) . '</b> <span class="rc-c-wait">' . esc_html__( 'the widget loads and connects to reactive.chat.', 'reactive-chat' ) . '</span><span class="rc-c-auto">' . esc_html__( 'the conversation is kept in the browser.', 'reactive-chat' ) . '</span></span></span>';
+		echo '<span class="rc-cway rc-cno"><span class="dashicons dashicons-dismiss" aria-hidden="true"></span><span><b>' . esc_html__( 'No consent:', 'reactive-chat' ) . '</b> <span class="rc-c-wait">' . esc_html__( 'no connection to reactive.chat, no chat button.', 'reactive-chat' ) . '</span><span class="rc-c-auto">' . esc_html__( 'the chat works, nothing is stored permanently in the browser.', 'reactive-chat' ) . '</span></span></span>';
+		echo '</li></ol></div>';
+	}
+
+	/**
+	 * An example order as the assistant receives it, built with the same
+	 * switches as Reactive_Chat_Schema::filter_order(): switched-off fields are
+	 * shown crossed out. All values are made up - no order of this shop is read.
+	 *
+	 * @param string[] $fields Effective field selection.
+	 */
+	private static function order_example( array $fields ) {
+		$on       = array_flip( $fields );
+		$currency = function_exists( 'get_woocommerce_currency' ) ? get_woocommerce_currency() : 'EUR';
+		$now      = time();
+		$rows     = array(
+			'bestellung' => array(
+				__( 'Order', 'reactive-chat' ),
+				array(
+					'bestellung.nummer'   => array( __( 'Number', 'reactive-chat' ), '#1042' ),
+					'bestellung.datum'    => array( __( 'Date', 'reactive-chat' ), wp_date( get_option( 'date_format' ), $now - 3 * DAY_IN_SECONDS ) ),
+					'bestellung.status'   => array( __( 'Status', 'reactive-chat' ), __( 'Completed', 'reactive-chat' ) ),
+					'bestellung.summe'    => array( __( 'Total', 'reactive-chat' ), number_format_i18n( 49.9, 2 ) ),
+					'bestellung.waehrung' => array( __( 'Currency', 'reactive-chat' ), $currency ),
+				),
+			),
+			'positionen' => array(
+				__( 'Items', 'reactive-chat' ),
+				array(
+					'positionen.name'  => array( __( 'Product', 'reactive-chat' ), __( 'Example product', 'reactive-chat' ) ),
+					'positionen.menge' => array( __( 'Quantity', 'reactive-chat' ), '2' ),
+				),
+			),
+			'versand'    => array(
+				__( 'Shipping', 'reactive-chat' ),
+				array(
+					'versand.dienst'         => array( __( 'Carrier', 'reactive-chat' ), 'DHL' ),
+					'versand.sendungsnummer' => array( __( 'Tracking number', 'reactive-chat' ), '00340434161094042557' ),
+					'versand.status'         => array( __( 'Status', 'reactive-chat' ), __( 'In transit', 'reactive-chat' ) ),
+					'versand.ort'            => array( __( 'City', 'reactive-chat' ), __( 'Example City', 'reactive-chat' ) ),
+					'versand.plz'            => array( __( 'Postcode', 'reactive-chat' ), '12345' ),
+				),
+			),
+			'rechnung'   => array(
+				__( 'Invoice', 'reactive-chat' ),
+				array(
+					'rechnung.nummer'     => array( __( 'Number', 'reactive-chat' ), 'INV-2026-1042' ),
+					'rechnung.status'     => array( __( 'Payment status', 'reactive-chat' ), __( 'Paid', 'reactive-chat' ) ),
+					'rechnung.faellig_am' => array( __( 'Due', 'reactive-chat' ), wp_date( get_option( 'date_format' ), $now + 11 * DAY_IN_SECONDS ) ),
+				),
+			),
+		);
+		echo '<div class="rc-example"><div class="rc-example-head"><span class="dashicons dashicons-visibility" aria-hidden="true"></span><div><h3>' . esc_html__( 'Example: one order as the assistant receives it', 'reactive-chat' ) . '</h3>';
+		echo '<p class="rc-muted">' . esc_html__( 'Made-up values. Crossed-out fields stay in this shop. Follows the selection above.', 'reactive-chat' ) . '</p></div></div>';
+		echo '<div class="rc-example-card">';
+		foreach ( $rows as $group ) {
+			echo '<div class="rc-x-group"><p class="rc-x-title">' . esc_html( $group[0] ) . '</p><dl>';
+			foreach ( $group[1] as $path => $row ) {
+				$sent = isset( $on[ $path ] ) && ! ( 'bestellung.waehrung' === $path && ! isset( $on['bestellung.summe'] ) );
+				echo '<div class="rc-x' . ( $sent ? '' : ' rc-x-off' ) . '" data-rc-x="' . esc_attr( $path ) . '"><dt>' . esc_html( $row[0] ) . '</dt><dd><span class="rc-x-value">' . esc_html( $row[1] ) . '</span>';
+				echo '<span class="rc-x-state">' . esc_html( $sent ? __( 'sent', 'reactive-chat' ) : __( 'stays in the shop', 'reactive-chat' ) ) . '</span></dd></div>';
+			}
+			echo '</dl></div>';
+		}
+		echo '</div></div>';
+	}
+
 	// ---------------------------------------------------------------------
 	// The page
 	// ---------------------------------------------------------------------
@@ -637,8 +744,12 @@ final class Reactive_Chat_Admin {
 		self::checkbox_row( 'hide_on_checkout', __( 'Checkout', 'reactive-chat' ), __( 'Do not load the chat on the checkout page', 'reactive-chat' ), __( 'Works with the classic and the block checkout. The order confirmation page still shows the chat.', 'reactive-chat' ) );
 		echo '</table>';
 		// A drawing of the shop page with the chat button, following position, colour scheme and the hidden button.
-		echo '<div class="rc-preview-wrap" hidden><div class="rc-preview" id="rc-preview" aria-hidden="true"><span class="rc-preview-bar"><i></i><i></i><i></i></span><span class="rc-preview-page"><i></i><i></i><i></i><i></i></span><span class="rc-preview-launcher"><span class="dashicons dashicons-format-chat"></span></span></div>';
-		echo '<p class="description" id="rc-preview-text" aria-live="polite"></p></div>';
+		echo '<div class="rc-preview-wrap" hidden><div class="rc-preview-pair">';
+		echo '<figure class="rc-preview-fig"><div class="rc-preview" id="rc-preview" aria-hidden="true"><span class="rc-preview-bar"><i></i><i></i><i></i></span><span class="rc-preview-page"><i></i><i></i><i></i><i></i></span><span class="rc-preview-fixed"><i></i><b></b></span><span class="rc-preview-launcher"><span class="dashicons dashicons-format-chat"></span></span></div>';
+		echo '<figcaption>' . esc_html__( 'Shop page', 'reactive-chat' ) . '</figcaption></figure>';
+		echo '<figure class="rc-preview-fig"><div class="rc-preview rc-preview-checkout" id="rc-preview-checkout" aria-hidden="true"><span class="rc-preview-bar"><i></i><i></i><i></i></span><span class="rc-preview-form"><i></i><i></i><i></i><b></b></span><span class="rc-preview-launcher"><span class="dashicons dashicons-format-chat"></span></span></div>';
+		echo '<figcaption>' . esc_html__( 'Checkout', 'reactive-chat' ) . '</figcaption></figure>';
+		echo '</div><p class="description" id="rc-preview-text" aria-live="polite"></p></div>';
 		echo '</section>';
 
 		// --- Consent ------------------------------------------------------
@@ -654,6 +765,7 @@ final class Reactive_Chat_Admin {
 		self::select_row( 'consent_category', __( 'Consent category', 'reactive-chat' ), self::category_labels(), __( 'The WP Consent API category the visitor has to accept.', 'reactive-chat' ), 'rc-wait-only' );
 		self::checkbox_row( 'private_pages', __( 'Private pages', 'reactive-chat' ), __( 'Do not share page text with the assistant on cart, checkout, My Account and order confirmation pages', 'reactive-chat' ), __( 'These pages contain names and addresses. The chat still works there; it only does not read the page.', 'reactive-chat' ) );
 		echo '</table>';
+		self::consent_flow( $consent_mode );
 		echo '<p class="description">' . esc_html__( 'A suggested text for your privacy policy is available under Settings > Privacy > Policy guide.', 'reactive-chat' ) . '</p>';
 		echo '</section>';
 
@@ -726,6 +838,7 @@ final class Reactive_Chat_Admin {
 			echo '</div>';
 		}
 		echo '</fieldset>';
+		self::order_example( $fields );
 		echo '<details class="rc-never"><summary>' . esc_html__( 'Never part of the order data (cannot be switched on)', 'reactive-chat' ) . '</summary><ul>';
 		foreach ( self::blocklist_labels() as $label ) {
 			echo '<li>' . esc_html( $label ) . '</li>';
@@ -747,7 +860,9 @@ final class Reactive_Chat_Admin {
 
 		echo '<div class="rc-save">';
 		submit_button( __( 'Save changes', 'reactive-chat' ), 'primary', 'submit', false );
-		echo ' <span class="rc-dirty" id="rc-dirty" hidden><span class="dashicons dashicons-edit" aria-hidden="true"></span> ' . esc_html__( 'Unsaved changes', 'reactive-chat' ) . '</span>';
+		echo ' <span class="rc-dirty" id="rc-dirty" hidden><span class="dashicons dashicons-edit" aria-hidden="true"></span> <span id="rc-dirty-text">' . esc_html__( 'Unsaved changes', 'reactive-chat' ) . '</span></span>';
+		echo '<button type="button" class="button-link rc-discard" id="rc-discard" hidden>' . esc_html__( 'Discard changes', 'reactive-chat' ) . '</button>';
+		echo '<span class="screen-reader-text" id="rc-save-status" role="status" aria-live="polite"></span>';
 		echo '</div></form>';
 
 		// --- Import -------------------------------------------------------

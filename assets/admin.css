@@ -807,3 +807,455 @@
 		min-height: 40px;
 	}
 }
+
+/* ------------------------------------------------------------------ */
+/* 1.2.0                                                               */
+/* ------------------------------------------------------------------ */
+
+/* Select fields: the arrow no longer sits right next to the text. */
+.wp-core-ui .rc-admin select {
+	padding-right: 36px;
+}
+
+/* Preview: shop page and checkout side by side, a fixed bar at the bottom. */
+.rc-admin .rc-preview-pair {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px 16px;
+}
+
+.rc-admin .rc-preview-fig {
+	margin: 0;
+}
+
+.rc-admin .rc-preview-fig figcaption {
+	margin-top: 4px;
+	color: var(--rc-muted);
+	font-size: 12px;
+}
+
+.rc-admin .rc-preview-checkout {
+	width: 180px;
+}
+
+.rc-admin .rc-preview-fixed {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 26px;
+	padding: 0 10px;
+	box-sizing: border-box;
+	background: #3c434a;
+}
+
+.rc-admin .rc-preview-fixed i {
+	flex: 1 1 auto;
+	height: 5px;
+	border-radius: 3px;
+	background: #8c8f94;
+}
+
+.rc-admin .rc-preview-fixed b {
+	width: 34px;
+	height: 12px;
+	border-radius: 3px;
+	background: #f0f0f1;
+}
+
+.rc-admin .rc-preview .rc-preview-launcher {
+	transition: right .2s, left .2s, bottom .35s cubic-bezier(.2, .8, .2, 1);
+	z-index: 1;
+}
+
+.rc-admin .rc-preview:not(.rc-preview-checkout) .rc-preview-launcher {
+	bottom: 6px;
+}
+
+.rc-admin .rc-preview.rc-preview-lift .rc-preview-launcher {
+	bottom: 36px;
+}
+
+.rc-admin .rc-preview-form {
+	display: flex;
+	flex-direction: column;
+	gap: 7px;
+	padding: 12px;
+}
+
+.rc-admin .rc-preview-form i {
+	height: 12px;
+	border: 1px solid #c3c4c7;
+	border-radius: 3px;
+	background: #fff;
+}
+
+.rc-admin .rc-preview-form b {
+	width: 60%;
+	height: 14px;
+	border-radius: 3px;
+	background: #c3c4c7;
+}
+
+.rc-admin .rc-preview[data-theme="dark"] .rc-preview-form i {
+	background: #2c3338;
+	border-color: #50575e;
+}
+
+/* What happens on a visit */
+.rc-admin .rc-cflow-wrap h3 {
+	margin: 18px 0 10px;
+	font-size: 14px;
+}
+
+.rc-admin .rc-cflow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 30px;
+	margin: 0 0 12px;
+	padding: 0;
+	list-style: none;
+}
+
+.rc-admin .rc-cflow > li {
+	position: relative;
+	margin: 0;
+}
+
+.rc-admin .rc-cflow > li:not(:first-child)::before {
+	content: "\f344";
+	position: absolute;
+	left: -25px;
+	top: 50%;
+	margin-top: -10px;
+	font: normal 20px/1 dashicons;
+	color: #8c8f94;
+}
+
+.rc-admin .rc-cstep {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 12px;
+	border: 1px solid var(--rc-line);
+	border-radius: 8px;
+	background: #f6f7f7;
+	font-size: 13px;
+}
+
+.rc-admin .rc-cstep .dashicons {
+	color: var(--rc-brand);
+}
+
+.rc-admin .rc-cend {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	flex: 1 1 100%;
+	min-width: 0;
+	margin-top: 16px !important;
+}
+
+/* The outcomes sit below the steps: an arrow down instead of to the right. */
+.rc-admin .rc-cflow > li.rc-cend::before {
+	content: "\f347";
+	left: 14px;
+	top: -24px;
+	margin: 0;
+}
+
+.rc-admin .rc-cway {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+	padding: 6px 10px;
+	border-radius: 8px;
+	font-size: 13px;
+	line-height: 1.45;
+}
+
+.rc-admin .rc-cyes {
+	background: #edfaef;
+	color: #00521a;
+}
+
+.rc-admin .rc-cyes .dashicons {
+	color: #00a32a;
+}
+
+.rc-admin .rc-cno {
+	background: #f0f0f1;
+	color: #3c434a;
+}
+
+.rc-admin .rc-cno .dashicons {
+	color: #787c82;
+}
+
+.rc-admin .rc-cflow[data-mode="auto"] .rc-c-wait,
+.rc-admin .rc-cflow[data-mode="wait"] .rc-c-auto {
+	display: none;
+}
+
+.rc-admin .rc-cflow.rc-cflow-new .rc-cend,
+.rc-admin .rc-cflow.rc-cflow-new .rc-cstep:not(:first-child) {
+	animation: rc-in .4s ease-out;
+}
+
+@keyframes rc-in {
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+/* Example order */
+.rc-admin .rc-example {
+	margin: 4px 0 14px;
+	padding: 12px 14px 14px;
+	border: 1px solid var(--rc-line);
+	border-radius: 8px;
+	background: linear-gradient(180deg, #faf7ff, #fff 60px);
+}
+
+.rc-admin .rc-example-head {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+}
+
+.rc-admin .rc-example-head .dashicons {
+	margin-top: 2px;
+	color: var(--rc-brand);
+}
+
+.rc-admin .rc-example-head h3 {
+	margin: 0;
+	font-size: 14px;
+}
+
+.rc-admin .rc-example-head .rc-muted {
+	margin: 2px 0 10px;
+	color: var(--rc-muted);
+}
+
+.rc-admin .rc-example-card {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 10px 16px;
+}
+
+.rc-admin .rc-x-group {
+	padding: 8px 10px;
+	border-radius: 6px;
+	background: #fff;
+	box-shadow: 0 0 0 1px var(--rc-line);
+}
+
+.rc-admin .rc-x-title {
+	margin: 0 0 4px;
+	font-weight: 600;
+}
+
+.rc-admin .rc-x-group dl {
+	margin: 0;
+}
+
+.rc-admin .rc-x {
+	display: grid;
+	grid-template-columns: minmax(80px, auto) minmax(0, 1fr);
+	gap: 2px 10px;
+	padding: 3px 0;
+	border-top: 1px dashed #f0f0f1;
+}
+
+.rc-admin .rc-x:first-child {
+	border-top: 0;
+}
+
+.rc-admin .rc-x dt {
+	color: var(--rc-muted);
+}
+
+.rc-admin .rc-x dd {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 2px 8px;
+	margin: 0;
+	min-width: 0;
+}
+
+.rc-admin .rc-x-value {
+	overflow-wrap: anywhere;
+	color: #1d2327;
+	font-weight: 500;
+	transition: color .25s, opacity .25s;
+}
+
+.rc-admin .rc-x-state {
+	font-size: 11px;
+	color: var(--rc-ok);
+	white-space: nowrap;
+}
+
+.rc-admin .rc-x-off .rc-x-value {
+	color: #8c8f94;
+	text-decoration: line-through;
+	opacity: .75;
+}
+
+.rc-admin .rc-x-off .rc-x-state {
+	color: var(--rc-muted);
+}
+
+/* Checks while typing */
+.rc-admin .rc-check {
+	display: flex;
+	align-items: flex-start;
+	gap: 4px;
+	margin: 4px 0 0;
+	font-size: 13px;
+}
+
+.rc-admin .rc-check::before {
+	flex: none;
+	font: normal 18px/1 dashicons;
+}
+
+.rc-admin .rc-check-ok {
+	color: var(--rc-ok);
+}
+
+.rc-admin .rc-check-ok::before {
+	content: "\f147";
+}
+
+.rc-admin .rc-check-warn {
+	color: var(--rc-warn);
+}
+
+.rc-admin .rc-check-warn::before {
+	content: "\f534";
+}
+
+.rc-admin .rc-check-bad {
+	color: var(--rc-bad);
+}
+
+.rc-admin .rc-check-bad::before {
+	content: "\f153";
+}
+
+.rc-admin input.rc-invalid {
+	border-color: var(--rc-bad);
+	box-shadow: 0 0 0 1px var(--rc-bad);
+}
+
+.rc-admin input.rc-valid {
+	border-color: #00a32a;
+}
+
+/* Save bar: changed sections and "Discard changes" */
+.rc-admin .rc-dirty a {
+	color: inherit;
+}
+
+.rc-admin .rc-discard {
+	margin-left: auto;
+}
+
+/* Dialog (outside .rc-admin: appended to the body) */
+.rc-modal[hidden] {
+	display: none;
+}
+
+.rc-modal {
+	position: fixed;
+	inset: 0;
+	z-index: 100050;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+}
+
+.rc-modal-backdrop {
+	position: absolute;
+	inset: 0;
+	background: rgba(0, 0, 0, .45);
+}
+
+.rc-modal-box {
+	position: relative;
+	width: 100%;
+	max-width: 460px;
+	padding: 20px 22px 18px;
+	box-sizing: border-box;
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: 0 10px 40px rgba(0, 0, 0, .25);
+}
+
+.rc-modal-box .dashicons-warning {
+	width: 28px;
+	height: 28px;
+	font-size: 28px;
+	color: #dba617;
+}
+
+.rc-modal-box p {
+	margin: 8px 0 18px;
+	font-size: 14px;
+}
+
+.rc-modal-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.rc-admin .rc-preview .rc-preview-launcher,
+	.rc-admin .rc-x-value {
+		transition: none;
+	}
+
+	.rc-admin .rc-cflow.rc-cflow-new * {
+		animation: none;
+	}
+}
+
+@media screen and (max-width: 782px) {
+	.rc-admin .rc-cflow {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 26px;
+	}
+
+	.rc-admin .rc-cflow > li:not(:first-child)::before {
+		content: "\f347";
+		left: 50%;
+		top: -23px;
+		margin: 0 0 0 -10px;
+	}
+
+	.rc-admin .rc-cend {
+		flex-basis: auto;
+		margin-top: 0 !important;
+	}
+
+	.rc-admin .rc-preview-checkout {
+		width: 260px;
+	}
+}
