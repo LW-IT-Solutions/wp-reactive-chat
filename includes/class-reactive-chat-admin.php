@@ -100,7 +100,7 @@ final class Reactive_Chat_Admin {
 				'ok'            => __( 'Looks right.', 'reactive-chat' ),
 				'badKey'        => __( 'A site key has 8 to 64 letters, digits, - or _. It is not saved like this.', 'reactive-chat' ),
 				'badSecret'     => __( 'A secret has 16 to 256 characters without spaces. It is not saved like this.', 'reactive-chat' ),
-				'noRckd'        => __( 'Endpoint secrets from reactive.chat start with rckd_ - check that the right value was copied.', 'reactive-chat' ),
+				'noRckd'        => __( 'Endpoint secrets from reactive.chat start with rckd_ – check that the right value was copied.', 'reactive-chat' ),
 				'badProject'    => __( 'The project ID is a number. It is not saved like this.', 'reactive-chat' ),
 				/* translators: %s: URL scheme, https or wss */
 				'badUrl'        => __( 'Only %s addresses on reactive.chat or one of its subdomains, without query. Otherwise the default is used.', 'reactive-chat' ),
@@ -134,7 +134,7 @@ final class Reactive_Chat_Admin {
 			array(
 				'id'      => 'reactive-chat-consent',
 				'title'   => __( 'Consent', 'reactive-chat' ),
-				'content' => '<p>' . esc_html__( 'Automatic: the widget loads on every page and checks your consent platform (IAB TCF v2 or consented.eu) itself; without consent it keeps its data only for the current tab.', 'reactive-chat' ) . '</p><p>' . esc_html__( 'Only after consent: no request goes to reactive.chat until the consent source you choose gives consent - the WP Consent API, an IAB TCF v2 platform (the widget also loads when the platform reports that the GDPR does not apply to the visitor) or a JavaScript signal of your site. The JavaScript signal works only with the source "JavaScript signal from your site":', 'reactive-chat' ) . '</p><p><code>window.reactiveChatConsent( true );</code></p><p>' . esc_html__( 'Developers can also hide the widget server-side with the filter reactive_chat_load_widget.', 'reactive-chat' ) . '</p>',
+				'content' => '<p>' . esc_html__( 'Automatic: the widget loads on every page and checks your consent platform (IAB TCF v2 or consented.eu) itself; without consent it keeps its data only for the current tab.', 'reactive-chat' ) . '</p><p>' . esc_html__( 'Only after consent: no request goes to reactive.chat until the consent source you choose gives consent – the WP Consent API, an IAB TCF v2 platform (the widget also loads when the platform reports that the GDPR does not apply to the visitor) or a JavaScript signal of your site. The JavaScript signal works only with the source "JavaScript signal from your site":', 'reactive-chat' ) . '</p><p><code>window.reactiveChatConsent( true );</code></p><p>' . esc_html__( 'Developers can also hide the widget server-side with the filter reactive_chat_load_widget.', 'reactive-chat' ) . '</p>',
 			)
 		);
 		$screen->add_help_tab(
@@ -157,9 +157,9 @@ final class Reactive_Chat_Admin {
 			return;
 		}
 		$text  = '<p class="privacy-policy-tutorial">' . esc_html__( 'Adapt this text to your settings: consent mode, signed-in customers, the order data mode (on request or import) and the order fields. Remove the paragraph on the import if you do not use it.', 'reactive-chat' ) . '</p>';
-		$text .= '<p>' . esc_html__( 'This shop uses the chat service reactive.chat (LW IT Solutions, Lukas Wójcik). When the chat loads, your browser connects to cdn.reactive.chat and ws.reactive.chat; your IP address and technical browser data are processed for this. Messages you write in the chat, the address of the page and - unless switched off - the visible text of the page are processed by reactive.chat and its AI assistant to answer you.', 'reactive-chat' ) . '</p>';
+		$text .= '<p>' . esc_html__( 'This shop uses the chat service reactive.chat (LW IT Solutions, Lukas Wójcik). When the chat loads, your browser connects to cdn.reactive.chat and ws.reactive.chat; your IP address and technical browser data are processed for this. Messages you write in the chat, the address of the page and – unless switched off – the visible text of the page are processed by reactive.chat and its AI assistant to answer you.', 'reactive-chat' ) . '</p>';
 		$text .= '<p>' . esc_html__( 'If you are signed in to this shop, the shop sends your signed user number to the chat. The assistant can then look up your own orders in this shop: order number, date, status, total, product names and quantities, shipping carrier, tracking number, shipping status, invoice number and payment status. City and postcode of the delivery address are transmitted only if the shop has switched them on, your e-mail address only if the shop has enabled it. Names, street addresses, phone numbers and payment data are not transmitted.', 'reactive-chat' ) . '</p>';
-		$text .= '<p>' . esc_html__( 'If the shop uses the import of order data, the data listed above of your latest ten orders are transferred to reactive.chat together with your user number whenever one of your orders is created or changed - also if you do not use the chat. They are stored there encrypted and deleted after 90 days at the latest, and earlier when your customer account is deleted or your personal data are erased.', 'reactive-chat' ) . '</p>';
+		$text .= '<p>' . esc_html__( 'If the shop uses the import of order data, the data listed above of your latest ten orders are transferred to reactive.chat together with your user number whenever one of your orders is created or changed – also if you do not use the chat. They are stored there encrypted and deleted after 90 days at the latest, and earlier when your customer account is deleted or your personal data are erased.', 'reactive-chat' ) . '</p>';
 		/* translators: %s: address of the reactive.chat privacy policy */
 		$text .= '<p>' . esc_html( sprintf( __( 'Details: %s', 'reactive-chat' ), Reactive_Chat_Options::DEFAULT_BASE_URL . '/en/p/privacy-policy' ) ) . '</p>';
 		wp_add_privacy_policy_content( 'reactive.chat for WooCommerce', wp_kses_post( wpautop( $text, false ) ) );
@@ -273,10 +273,10 @@ final class Reactive_Chat_Admin {
 	 */
 	public static function mode_labels() {
 		return array(
-			'aus'    => __( 'Off - no order data', 'reactive-chat' ),
-			'abruf'  => __( 'On request - reactive.chat asks this shop per question (recommended)', 'reactive-chat' ),
-			'import' => __( 'Import - this shop pushes orders to reactive.chat', 'reactive-chat' ),
-			'beide'  => __( 'Both - import first, otherwise ask this shop', 'reactive-chat' ),
+			'aus'    => __( 'Off – no order data', 'reactive-chat' ),
+			'abruf'  => __( 'On request (recommended)', 'reactive-chat' ),
+			'import' => __( 'Import', 'reactive-chat' ),
+			'beide'  => __( 'Both: import, otherwise ask', 'reactive-chat' ),
 		);
 	}
 
@@ -435,8 +435,19 @@ final class Reactive_Chat_Admin {
 	 */
 	private static function help( $help, $id = '' ) {
 		if ( '' !== $help ) {
-			echo '<p class="description"' . ( '' !== $id ? ' id="' . esc_attr( $id ) . '"' : '' ) . '>' . esc_html( $help ) . '</p>';
+			echo '<p class="description"' . ( '' !== $id ? ' id="' . esc_attr( $id ) . '"' : '' ) . '>' . wp_kses( self::code_markup( $help ), array( 'code' => array( 'class' => true ) ) ) . '</p>';
 		}
+	}
+
+	/**
+	 * Escapes a help text and marks the names of code in it: a JavaScript
+	 * call and a permission name are shown as code and do not wrap inside.
+	 *
+	 * @param string $text Plain text.
+	 * @return string Escaped HTML.
+	 */
+	private static function code_markup( $text ) {
+		return (string) preg_replace( '/(window\.reactiveChatConsent\( true \)|kundendaten:schreiben)/', '<code class="rc-code">$1</code>', esc_html( $text ) );
 	}
 
 	/**
@@ -451,12 +462,12 @@ final class Reactive_Chat_Admin {
 		$id  = 'rc-secret-' . $name;
 		$set = '' !== Reactive_Chat_Options::secret( $name );
 		self::row_start( $id, $label, $class );
-		echo '<span class="rc-secret"><input type="password" class="regular-text code" id="' . esc_attr( $id ) . '" name="' . esc_attr( 'secret_' . $name ) . '" value="" autocomplete="new-password" spellcheck="false" aria-describedby="' . esc_attr( $id . '-help' ) . '" placeholder="' . esc_attr( $set ? __( 'Saved - leave empty to keep it', 'reactive-chat' ) : '' ) . '" />';
+		echo '<span class="rc-secret"><input type="password" class="regular-text code" id="' . esc_attr( $id ) . '" name="' . esc_attr( 'secret_' . $name ) . '" value="" autocomplete="new-password" spellcheck="false" aria-describedby="' . esc_attr( $id . '-help' ) . '" placeholder="' . esc_attr( $set ? __( 'Saved – leave empty to keep it', 'reactive-chat' ) : '' ) . '" />';
 		echo '<button type="button" class="button rc-reveal" aria-controls="' . esc_attr( $id ) . '" aria-pressed="false" hidden><span class="dashicons dashicons-visibility" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html__( 'Show the entered value', 'reactive-chat' ) . '</span></button></span>';
 		echo ' <span class="rc-badge ' . ( $set ? 'rc-badge-ok' : 'rc-badge-off' ) . '"><span class="dashicons ' . ( $set ? 'dashicons-lock' : 'dashicons-minus' ) . '" aria-hidden="true"></span>' . esc_html( $set ? __( 'Set', 'reactive-chat' ) : __( 'Not set', 'reactive-chat' ) ) . '</span>';
 		self::help( $help, $id . '-help' );
 		if ( $set ) {
-			echo '<label class="rc-remove"><input type="checkbox" name="' . esc_attr( 'clear_' . $name ) . '" value="1" /> ' . esc_html__( 'Remove the saved value', 'reactive-chat' ) . '</label>';
+			echo '<label class="rc-remove rc-checkline"><input type="checkbox" name="' . esc_attr( 'clear_' . $name ) . '" value="1" /> ' . esc_html__( 'Remove the saved value', 'reactive-chat' ) . '</label>';
 		}
 		echo '</td></tr>';
 	}
@@ -512,7 +523,7 @@ final class Reactive_Chat_Admin {
 	private static function checkbox_row( $key, $label, $text, $help = '' ) {
 		$id = 'rc-' . str_replace( '_', '-', $key );
 		self::row_start( '', $label );
-		echo '<label for="' . esc_attr( $id ) . '"><input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( $key ) . '" value="1"' . checked( (bool) Reactive_Chat_Options::get( $key ), true, false ) . ' /> ' . esc_html( $text ) . '</label>';
+		echo '<label class="rc-checkline" for="' . esc_attr( $id ) . '"><input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( $key ) . '" value="1"' . checked( (bool) Reactive_Chat_Options::get( $key ), true, false ) . ' /> ' . esc_html( $text ) . '</label>';
 		self::help( $help );
 		echo '</td></tr>';
 	}
@@ -758,8 +769,8 @@ final class Reactive_Chat_Admin {
 		echo '<table class="form-table" role="presentation">';
 		self::row_start( '', __( 'Loading the widget', 'reactive-chat' ) );
 		echo '<fieldset><legend class="screen-reader-text">' . esc_html__( 'Loading the widget', 'reactive-chat' ) . '</legend>';
-		echo '<label class="rc-radio"><input type="radio" name="consent_mode" value="auto"' . checked( $consent_mode, 'auto', false ) . ' /> <span class="dashicons dashicons-admin-site-alt3" aria-hidden="true"></span> <strong>' . esc_html__( 'Automatic', 'reactive-chat' ) . '</strong> - ' . esc_html__( 'load on every page; the widget asks your consent platform (IAB TCF v2 or consented.eu) and stores nothing permanently without consent.', 'reactive-chat' ) . '</label>';
-		echo '<label class="rc-radio"><input type="radio" name="consent_mode" value="wait"' . checked( $consent_mode, 'wait', false ) . ' /> <span class="dashicons dashicons-shield" aria-hidden="true"></span> <strong>' . esc_html__( 'Only after consent', 'reactive-chat' ) . '</strong> - ' . esc_html__( 'no connection to reactive.chat until the visitor has consented through the consent source below (with an IAB TCF v2 platform also when it reports that the GDPR does not apply to the visitor).', 'reactive-chat' ) . '</label>';
+		echo '<label class="rc-radio"><input type="radio" name="consent_mode" value="auto"' . checked( $consent_mode, 'auto', false ) . ' /> <span class="dashicons dashicons-admin-site-alt3" aria-hidden="true"></span> <strong>' . esc_html__( 'Automatic', 'reactive-chat' ) . '</strong> – ' . esc_html__( 'load on every page; the widget asks your consent platform (IAB TCF v2 or consented.eu) and stores nothing permanently without consent.', 'reactive-chat' ) . '</label>';
+		echo '<label class="rc-radio"><input type="radio" name="consent_mode" value="wait"' . checked( $consent_mode, 'wait', false ) . ' /> <span class="dashicons dashicons-shield" aria-hidden="true"></span> <strong>' . esc_html__( 'Only after consent', 'reactive-chat' ) . '</strong> – ' . esc_html__( 'no connection to reactive.chat until the visitor has consented through the consent source below (with an IAB TCF v2 platform also when it reports that the GDPR does not apply to the visitor).', 'reactive-chat' ) . '</label>';
 		echo '</fieldset></td></tr>';
 		self::select_row( 'consent_source', __( 'Consent source', 'reactive-chat' ), Reactive_Chat_Diagnostics::consent_source_labels(), __( 'WP Consent API: works with consent plugins that support it (e.g. Complianz, CookieYes, Cookiebot). JavaScript signal: call window.reactiveChatConsent( true ) from your consent tool; it is used only with this source.', 'reactive-chat' ), 'rc-wait-only' );
 		self::select_row( 'consent_category', __( 'Consent category', 'reactive-chat' ), self::category_labels(), __( 'The WP Consent API category the visitor has to accept.', 'reactive-chat' ), 'rc-wait-only' );
@@ -771,7 +782,7 @@ final class Reactive_Chat_Admin {
 
 		// --- Identity -----------------------------------------------------
 		echo '<section class="rc-card" id="rc-identity"><h2>' . esc_html__( 'Signed-in customers', 'reactive-chat' ) . '</h2>';
-		echo '<p>' . esc_html__( 'With the identity secret the plugin signs the WordPress user ID of every signed-in user on every page view of the shop (valid for one hour) - customers, and also shop staff who visit the shop while signed in. reactive.chat then knows the visitor is that user. The secret itself never appears in the page.', 'reactive-chat' ) . '</p>';
+		echo '<p>' . esc_html__( 'With the identity secret the plugin signs the WordPress user ID of every signed-in user on every page view of the shop (valid for one hour) – customers, and also shop staff who visit the shop while signed in. reactive.chat then knows the visitor is that user. The secret itself never appears in the page.', 'reactive-chat' ) . '</p>';
 		echo '<table class="form-table" role="presentation">';
 		self::secret_row(
 			Reactive_Chat_Options::SECRET_IDENT,
@@ -784,14 +795,14 @@ final class Reactive_Chat_Admin {
 		echo '<section class="rc-card" id="rc-orders"><h2>' . esc_html__( 'Order data in the chat', 'reactive-chat' ) . '</h2>';
 		echo '<p>' . esc_html__( 'The assistant only ever sees the orders of the signed-in customer who is asking. An order number typed into the chat is only a filter within that customer\'s own orders. Requires a paid plan at reactive.chat.', 'reactive-chat' ) . '</p>';
 		echo '<table class="form-table" role="presentation">';
-		self::select_row( 'mode', __( 'Mode', 'reactive-chat' ), self::mode_labels(), __( 'Choose the same mode in your reactive.chat project under Customer data.', 'reactive-chat' ) );
+		self::select_row( 'mode', __( 'Mode', 'reactive-chat' ), self::mode_labels(), __( 'On request: reactive.chat asks this shop for each question. Import: this shop pushes orders to reactive.chat. Both: import first, otherwise ask this shop. Choose the same mode in your reactive.chat project under Customer data.', 'reactive-chat' ) );
 
 		self::row_start( 'rc-endpoint', __( 'Endpoint address', 'reactive-chat' ), 'rc-pull-only' );
 		echo '<div class="rc-copy"><input type="text" class="large-text code" id="rc-endpoint" value="' . esc_attr( $endpoint ) . '" readonly aria-describedby="rc-endpoint-help" />';
 		echo '<button type="button" class="button rc-copy-button" data-rc-copy="rc-endpoint">' . esc_html__( 'Copy', 'reactive-chat' ) . '</button></div>';
 		self::help( __( 'Copy this address into your reactive.chat project. reactive.chat only calls https addresses on port 443 and does not follow redirects.', 'reactive-chat' ), 'rc-endpoint-help' );
 		if ( 0 !== strpos( $endpoint, 'https://' ) ) {
-			echo '<p class="rc-error">' . esc_html__( 'This address is not https - reactive.chat will not call it.', 'reactive-chat' ) . '</p>';
+			echo '<p class="rc-error">' . esc_html__( 'This address is not https – reactive.chat will not call it.', 'reactive-chat' ) . '</p>';
 		}
 		echo '</td></tr>';
 		self::secret_row(
@@ -803,14 +814,14 @@ final class Reactive_Chat_Admin {
 		self::secret_row(
 			Reactive_Chat_Options::SECRET_API_KEY,
 			__( 'API key', 'reactive-chat' ),
-			__( 'Only for Import and Both: an API key with the permission kundendaten:schreiben (Account > API keys). As long as a key is saved, the imported data of a customer are also deleted at reactive.chat when that user is deleted or their personal data are erased - in every mode.', 'reactive-chat' ),
+			__( 'Only for Import and Both: an API key with the permission kundendaten:schreiben (Account > API keys). As long as a key is saved, the imported data of a customer are also deleted at reactive.chat when that user is deleted or their personal data are erased – in every mode.', 'reactive-chat' ),
 			'rc-push-only'
 		);
 		self::text_row( 'project_id', __( 'Project ID', 'reactive-chat' ), __( 'Only needed for Import if your workspace has more than one project.', 'reactive-chat' ), 'text', '', 'rc-push-only' );
 		echo '</table>';
 
 		echo '<h3>' . esc_html__( 'Fields that may leave this shop', 'reactive-chat' ) . '</h3>';
-		echo '<p>' . esc_html__( 'What is switched off here is never sent - in addition to the selection in your reactive.chat project. Only fields switched on in both places reach the assistant.', 'reactive-chat' ) . '</p>';
+		echo '<p>' . esc_html__( 'What is switched off here is never sent – in addition to the selection in your reactive.chat project. Only fields switched on in both places reach the assistant.', 'reactive-chat' ) . '</p>';
 		$labels = self::field_labels();
 		$on     = count( array_intersect( array_keys( $labels ), $fields ) );
 		echo '<div class="rc-meter-wrap"><span class="rc-meter" aria-hidden="true"><span class="rc-meter-fill" style="width:' . esc_attr( (string) round( $on / max( 1, count( $labels ) ) * 100 ) ) . '%"></span></span>';
@@ -830,7 +841,7 @@ final class Reactive_Chat_Admin {
 					continue;
 				}
 				$required = in_array( $path, Reactive_Chat_Schema::REQUIRED, true );
-				echo '<label><input type="checkbox" name="fields[]" value="' . esc_attr( $path ) . '"' . checked( in_array( $path, $fields, true ), true, false ) . disabled( $required, true, false ) . ' /> ' . esc_html( $label ) . '</label>';
+				echo '<label class="rc-checkline"><input type="checkbox" name="fields[]" value="' . esc_attr( $path ) . '"' . checked( in_array( $path, $fields, true ), true, false ) . disabled( $required, true, false ) . ' /> ' . esc_html( $label ) . '</label>';
 				if ( $required ) {
 					echo '<input type="hidden" name="fields[]" value="' . esc_attr( $path ) . '" />';
 				}
@@ -853,7 +864,7 @@ final class Reactive_Chat_Admin {
 		echo '<table class="form-table" role="presentation">';
 		/* translators: %s: default address */
 		self::text_row( 'cdn_base', __( 'Widget address (CDN)', 'reactive-chat' ), sprintf( __( 'Default: %s', 'reactive-chat' ), Reactive_Chat_Options::DEFAULT_CDN_BASE ), 'url', Reactive_Chat_Options::DEFAULT_CDN_BASE );
-		self::text_row( 'ws_url', __( 'WebSocket address', 'reactive-chat' ), __( 'Optional, wss://...reactive.chat/... - leave empty unless the snippet in your account contains data-rc-ws-url.', 'reactive-chat' ), 'text', 'wss://ws.reactive.chat/rc_wss' );
+		self::text_row( 'ws_url', __( 'WebSocket address', 'reactive-chat' ), __( 'Optional, wss://...reactive.chat/... – leave empty unless the snippet in your account contains data-rc-ws-url.', 'reactive-chat' ), 'text', 'wss://ws.reactive.chat/rc_wss' );
 		/* translators: %s: default address */
 		self::text_row( 'base_url', __( 'reactive.chat address', 'reactive-chat' ), sprintf( __( 'For the import API. Default: %s', 'reactive-chat' ), Reactive_Chat_Options::DEFAULT_BASE_URL ), 'url', Reactive_Chat_Options::DEFAULT_BASE_URL );
 		echo '</table></section>';
@@ -878,18 +889,52 @@ final class Reactive_Chat_Admin {
 		// --- Side column --------------------------------------------------
 		echo '<aside class="rc-side">';
 		$steps = array(
-			array( $configured, __( 'Create a project for this shop in your reactive.chat account and copy its site key.', 'reactive-chat' ) ),
-			array( $configured, __( 'Paste the site key here and save - the chat appears in your shop.', 'reactive-chat' ) ),
-			array( '' !== Reactive_Chat_Options::secret( Reactive_Chat_Options::SECRET_IDENT ), __( 'Optional: create an identity secret so the chat recognises signed-in users.', 'reactive-chat' ) ),
-			array( 'aus' !== $mode, __( 'Optional: switch on order data, copy the endpoint address to reactive.chat and paste the endpoint secret here.', 'reactive-chat' ) ),
+			array( $configured, __( 'Create a project for this shop in your reactive.chat account and copy its site key.', 'reactive-chat' ), '' ),
+			array( $configured, __( 'Paste the site key here and save – the chat appears in your shop.', 'reactive-chat' ), 'widget' ),
+			array( '' !== Reactive_Chat_Options::secret( Reactive_Chat_Options::SECRET_IDENT ), __( 'Optional: create an identity secret so the chat recognises signed-in users.', 'reactive-chat' ), 'identity' ),
+			array( 'aus' !== $mode, __( 'Optional: switch on order data, copy the endpoint address to reactive.chat and paste the endpoint secret here.', 'reactive-chat' ), 'orders' ),
 		);
-		$done  = count( array_filter( wp_list_pluck( $steps, 0 ) ) );
+		// A step that is set up but whose area has a problem in the status above counts as not done yet.
+		$problem_areas = array();
+		foreach ( $rows as $row ) {
+			if ( 'error' === $row['state'] && '' !== $row['area'] ) {
+				$problem_areas[ $row['area'] ] = true;
+			}
+		}
+		$done     = 0;
+		$attend   = 0;
+		$statuses = array();
+		foreach ( $steps as $i => $step ) {
+			if ( ! $step[0] ) {
+				$statuses[ $i ] = 'open';
+			} elseif ( isset( $problem_areas[ $step[2] ] ) ) {
+				$statuses[ $i ] = 'problem';
+				++$attend;
+			} else {
+				$statuses[ $i ] = 'done';
+				++$done;
+			}
+		}
 		$share = $done / count( $steps );
 		echo '<div class="rc-card"><div class="rc-start-head"><svg class="rc-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="rc-ring-track" cx="18" cy="18" r="15.9155" /><circle class="rc-ring-value" cx="18" cy="18" r="15.9155" stroke-dasharray="' . esc_attr( number_format( $share * 100, 1, '.', '' ) ) . ' 100" /></svg>';
 		/* translators: 1: number of steps done, 2: number of steps. */
-		echo '<div><h2>' . esc_html__( 'Getting started', 'reactive-chat' ) . '</h2><p class="rc-muted">' . esc_html( sprintf( __( '%1$d of %2$d steps done', 'reactive-chat' ), $done, count( $steps ) ) ) . '</p></div></div><ol class="rc-steps">';
+		echo '<div><h2>' . esc_html__( 'Getting started', 'reactive-chat' ) . '</h2><p class="rc-muted">' . esc_html( sprintf( __( '%1$d of %2$d steps done', 'reactive-chat' ), $done, count( $steps ) ) ) . '</p>';
+		if ( $attend ) {
+			/* translators: %d: number of steps with a problem. */
+			echo '<p class="rc-start-problem"><span class="dashicons dashicons-warning" aria-hidden="true"></span><a href="#rc-status">' . esc_html( sprintf( _n( '%d step set up, but with a problem in the status', '%d steps set up, but with a problem in the status', $attend, 'reactive-chat' ), $attend ) ) . '</a></p>';
+		}
+		echo '</div></div><ol class="rc-steps">';
+		$marks = array(
+			'done'    => array( 'rc-done', '<span class="dashicons dashicons-yes"></span>', __( 'Done:', 'reactive-chat' ) ),
+			'problem' => array( 'rc-problem', '<span class="dashicons dashicons-warning"></span>', __( 'Set up, but with a problem:', 'reactive-chat' ) ),
+		);
 		foreach ( $steps as $i => $step ) {
-			echo '<li class="' . ( $step[0] ? 'rc-done' : 'rc-open' ) . '"><span class="rc-step-mark" aria-hidden="true">' . ( $step[0] ? '<span class="dashicons dashicons-yes"></span>' : esc_html( number_format_i18n( $i + 1 ) ) ) . '</span><span>' . ( $step[0] ? '<span class="screen-reader-text">' . esc_html__( 'Done:', 'reactive-chat' ) . ' </span>' : '' ) . esc_html( $step[1] ) . '</span></li>';
+			$status = $statuses[ $i ];
+			if ( isset( $marks[ $status ] ) ) {
+				echo '<li class="' . esc_attr( $marks[ $status ][0] ) . '"><span class="rc-step-mark" aria-hidden="true">' . wp_kses( $marks[ $status ][1], array( 'span' => array( 'class' => true ) ) ) . '</span><span><span class="screen-reader-text">' . esc_html( $marks[ $status ][2] ) . ' </span>' . esc_html( $step[1] ) . '</span></li>';
+			} else {
+				echo '<li class="rc-open"><span class="rc-step-mark" aria-hidden="true">' . esc_html( number_format_i18n( $i + 1 ) ) . '</span><span>' . esc_html( $step[1] ) . '</span></li>';
+			}
 		}
 		echo '</ol>';
 		echo '<p><a class="button button-secondary" href="' . esc_url( Reactive_Chat_Options::DEFAULT_BASE_URL . '/app' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Open reactive.chat account', 'reactive-chat' ) . '<span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'reactive-chat' ) . '</span></a></p>';

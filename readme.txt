@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,6 +127,17 @@ Deactivating the plugin removes its pending jobs; uninstalling also removes its 
 
 == Changelog ==
 
+= 1.2.1 =
+* Status: the order import line ends with a full stop before the workspace name, and an error code is shown in brackets.
+* Getting started: a step that is set up but has a problem in the status no longer counts as done; the card points to the status instead of showing "4 of 4 steps done".
+* Example order: the values of a card line up in one column.
+* Checkbox labels wrap with a hanging indent next to the box.
+* Order data: the mode names are short enough for phones; the help text below explains the modes.
+* Saved secrets: the placeholder uses the normal font and fits on phones.
+* Help texts mark window.reactiveChatConsent( true ) and the permission kundendaten:schreiben as code, without a line break inside.
+* Privacy and consent: in "What happens on a visit" the arrow to the outcomes starts below the last step shown.
+* Texts use a dash instead of a hyphen between two parts of a sentence.
+
 = 1.2.0 =
 * Order data: an example order shows which values reach the assistant and which stay in the shop, and follows the field selection as it changes (made-up values, no order of the shop is read).
 * Privacy and consent: a diagram of what happens on a visit, for "Automatic" and "Only after consent", with the chosen consent source.
@@ -159,6 +170,9 @@ Deactivating the plugin removes its pending jobs; uninstalling also removes its 
 * First public release: chat widget, signed identity of signed-in customers, signed customer data endpoint, import through the Action Scheduler, field selection, consent modes (WP Consent API, IAB TCF v2, JavaScript signal), private pages, status overview with endpoint test and API key check, privacy policy text, personal data eraser, HPOS and Cart/Checkout blocks compatibility.
 
 == Upgrade Notice ==
+
+= 1.2.1 =
+Small display fixes on the settings page: status line, getting started steps, example order, checkbox labels and phone layout. No change to what is sent.
 
 = 1.2.0 =
 Example of the order data the assistant receives, consent diagram, extended chat button preview, checks while typing.

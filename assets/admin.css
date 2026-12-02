@@ -960,12 +960,22 @@
 	margin-top: 16px !important;
 }
 
-/* The outcomes sit below the steps: an arrow down instead of to the right. */
-.rc-admin .rc-cflow > li.rc-cend::before {
-	content: "\f347";
-	left: 14px;
-	top: -24px;
-	margin: 0;
+/* The outcomes sit below the steps: an arrow down below the last step shown. */
+@media screen and (min-width: 783px) {
+	.rc-admin .rc-cflow > li.rc-cend::before {
+		content: none;
+	}
+
+	.rc-admin .rc-cflow[data-mode="auto"] > li.rc-c-auto::after,
+	.rc-admin .rc-cflow[data-mode="wait"] > li.rc-c-wait::after {
+		content: "\f347";
+		position: absolute;
+		left: 14px;
+		top: 100%;
+		margin-top: 4px;
+		font: normal 20px/1 dashicons;
+		color: #8c8f94;
+	}
 }
 
 .rc-admin .rc-cway {
@@ -1257,5 +1267,88 @@
 
 	.rc-admin .rc-preview-checkout {
 		width: 260px;
+	}
+}
+
+/* ------------------------------------------------------------------ */
+/* 1.2.1                                                               */
+/* ------------------------------------------------------------------ */
+
+/* Checkbox labels: a wrapped line starts under the text, not under the box. */
+.rc-admin label.rc-checkline {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+}
+
+.rc-admin .rc-checkline input[type="checkbox"] {
+	flex: none;
+	margin: 1px 0 0;
+}
+
+.rc-admin .rc-remove.rc-checkline {
+	display: flex;
+	margin-top: 6px;
+}
+
+/* Code names in help texts stay on one line. */
+.rc-admin .rc-code {
+	padding: 1px 4px;
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+/* Saved secrets: the placeholder in the normal font, so it fits on small screens. */
+.rc-admin .rc-secret input::placeholder {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+}
+
+/* Example order: one label column per card, so the values line up. */
+.rc-admin .rc-x-group dl {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	column-gap: 10px;
+}
+
+.rc-admin .rc-x {
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+}
+
+/* Getting started: a step that is set up but has a problem in the status. */
+.rc-admin .rc-start-problem {
+	display: flex;
+	align-items: flex-start;
+	gap: 4px;
+	margin: 4px 0 0;
+	color: var(--rc-bad);
+}
+
+.rc-admin .rc-start-problem .dashicons {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	font-size: 18px;
+}
+
+.rc-admin .rc-start-problem a {
+	color: inherit;
+}
+
+.rc-admin .rc-problem .rc-step-mark {
+	border-color: var(--rc-bad);
+	background: #fcf0f1;
+	color: var(--rc-bad);
+}
+
+.rc-admin .rc-problem .rc-step-mark .dashicons {
+	width: 16px;
+	height: 16px;
+	font-size: 16px;
+}
+
+@media screen and (max-width: 782px) {
+	.rc-admin .rc-checkline input[type="checkbox"] {
+		margin-top: -1px;
 	}
 }

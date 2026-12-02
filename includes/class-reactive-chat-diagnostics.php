@@ -157,7 +157,7 @@ final class Reactive_Chat_Diagnostics {
 			return self::outcome( true, $code, __( 'The customer data endpoint answers correctly. Now press the test button in your reactive.chat project as well.', 'reactive-chat' ) );
 		}
 		if ( $code >= 300 && $code < 400 ) {
-			return self::outcome( false, $code, __( 'The endpoint address redirects. reactive.chat does not follow redirects - check the site address (https, www) in Settings > General.', 'reactive-chat' ) );
+			return self::outcome( false, $code, __( 'The endpoint address redirects. reactive.chat does not follow redirects – check the site address (https, www) in Settings > General.', 'reactive-chat' ) );
 		}
 		if ( 401 === $code ) {
 			return self::outcome( false, $code, __( 'The endpoint rejected the signed test request. A proxy, firewall or security plugin probably removes the X-RC-Zeit and X-RC-Signatur headers.', 'reactive-chat' ) );
@@ -252,18 +252,18 @@ final class Reactive_Chat_Diagnostics {
 
 		// Widget.
 		if ( '' === $site_key ) {
-			$rows[] = self::row( 'error', __( 'Chat widget', 'reactive-chat' ), __( 'Not shown: enter the site key of your reactive.chat project.', 'reactive-chat' ) );
+			$rows[] = self::row( 'error', __( 'Chat widget', 'reactive-chat' ), __( 'Not shown: enter the site key of your reactive.chat project.', 'reactive-chat' ), 'widget' );
 		} elseif ( Reactive_Chat_Options::get( 'hide_launcher' ) ) {
-			$rows[] = self::row( 'ok', __( 'Chat widget', 'reactive-chat' ), __( 'Loaded on your shop without the chat button - it opens from your own links (data-rc-open).', 'reactive-chat' ) );
+			$rows[] = self::row( 'ok', __( 'Chat widget', 'reactive-chat' ), __( 'Loaded on your shop without the chat button – it opens from your own links (data-rc-open).', 'reactive-chat' ), 'widget' );
 		} else {
-			$rows[] = self::row( 'ok', __( 'Chat widget', 'reactive-chat' ), __( 'Shown on your shop.', 'reactive-chat' ) );
+			$rows[] = self::row( 'ok', __( 'Chat widget', 'reactive-chat' ), __( 'Shown on your shop.', 'reactive-chat' ), 'widget' );
 		}
 
 		// Consent.
 		if ( 'wait' === Reactive_Chat_Options::get( 'consent_mode' ) ) {
 			$source = (string) Reactive_Chat_Options::get( 'consent_source' );
 			if ( 'wp_consent_api' === $source && ! function_exists( 'wp_has_consent' ) ) {
-				$rows[] = self::row( 'error', __( 'Consent', 'reactive-chat' ), __( 'The widget waits for the WP Consent API, but that plugin is not active - the widget will never load.', 'reactive-chat' ) );
+				$rows[] = self::row( 'error', __( 'Consent', 'reactive-chat' ), __( 'The widget waits for the WP Consent API, but that plugin is not active – the widget will never load.', 'reactive-chat' ), 'widget' );
 			} else {
 				$labels = self::consent_source_labels();
 				/* translators: %s: name of the consent source */
@@ -275,27 +275,27 @@ final class Reactive_Chat_Diagnostics {
 
 		// Identity.
 		if ( '' !== Reactive_Chat_Options::secret( Reactive_Chat_Options::SECRET_IDENT ) ) {
-			$rows[] = self::row( 'ok', __( 'Signed-in customers', 'reactive-chat' ), __( 'The user IDs of signed-in users are signed for one hour per page view.', 'reactive-chat' ) );
+			$rows[] = self::row( 'ok', __( 'Signed-in customers', 'reactive-chat' ), __( 'The user IDs of signed-in users are signed for one hour per page view.', 'reactive-chat' ), 'identity' );
 		} elseif ( 'aus' !== $mode ) {
-			$rows[] = self::row( 'error', __( 'Signed-in customers', 'reactive-chat' ), __( 'No identity secret: reactive.chat cannot confirm customers, so the assistant never sees order data.', 'reactive-chat' ) );
+			$rows[] = self::row( 'error', __( 'Signed-in customers', 'reactive-chat' ), __( 'No identity secret: reactive.chat cannot confirm customers, so the assistant never sees order data.', 'reactive-chat' ), 'identity' );
 		} else {
-			$rows[] = self::row( 'off', __( 'Signed-in customers', 'reactive-chat' ), __( 'Not set up. Customers chat anonymously.', 'reactive-chat' ) );
+			$rows[] = self::row( 'off', __( 'Signed-in customers', 'reactive-chat' ), __( 'Not set up. Customers chat anonymously.', 'reactive-chat' ), 'identity' );
 		}
 
 		// Order data on request.
 		if ( Reactive_Chat_Options::pull_enabled() ) {
 			$test = self::result( 'endpoint' );
 			if ( '' === Reactive_Chat_Options::secret( Reactive_Chat_Options::SECRET_ENDPOINT ) ) {
-				$rows[] = self::row( 'error', __( 'Order data on request', 'reactive-chat' ), __( 'No endpoint secret: every request from reactive.chat is refused.', 'reactive-chat' ) );
+				$rows[] = self::row( 'error', __( 'Order data on request', 'reactive-chat' ), __( 'No endpoint secret: every request from reactive.chat is refused.', 'reactive-chat' ), 'orders' );
 			} elseif ( 0 !== strpos( Reactive_Chat_Rest::url(), 'https://' ) ) {
-				$rows[] = self::row( 'error', __( 'Order data on request', 'reactive-chat' ), __( 'The endpoint address is not https - reactive.chat will not call it.', 'reactive-chat' ) );
+				$rows[] = self::row( 'error', __( 'Order data on request', 'reactive-chat' ), __( 'The endpoint address is not https – reactive.chat will not call it.', 'reactive-chat' ), 'orders' );
 			} elseif ( null === $test ) {
-				$rows[] = self::row( 'warning', __( 'Order data on request', 'reactive-chat' ), __( 'Set up, not tested yet. Use "Test endpoint".', 'reactive-chat' ) );
+				$rows[] = self::row( 'warning', __( 'Order data on request', 'reactive-chat' ), __( 'Set up, not tested yet. Use "Test endpoint".', 'reactive-chat' ), 'orders' );
 			} else {
-				$rows[] = self::row( $test['ok'] ? 'ok' : 'error', __( 'Order data on request', 'reactive-chat' ), self::dated( $test ) );
+				$rows[] = self::row( $test['ok'] ? 'ok' : 'error', __( 'Order data on request', 'reactive-chat' ), self::dated( $test ), 'orders' );
 			}
 		} else {
-			$rows[] = self::row( 'off', __( 'Order data on request', 'reactive-chat' ), __( 'Off.', 'reactive-chat' ) );
+			$rows[] = self::row( 'off', __( 'Order data on request', 'reactive-chat' ), __( 'Off.', 'reactive-chat' ), 'orders' );
 		}
 
 		// Import.
@@ -303,35 +303,36 @@ final class Reactive_Chat_Diagnostics {
 			$check  = self::result( 'api_key' );
 			$status = get_option( Reactive_Chat_Options::IMPORT_STATUS, array() );
 			if ( '' === Reactive_Chat_Options::secret( Reactive_Chat_Options::SECRET_API_KEY ) ) {
-				$rows[] = self::row( 'error', __( 'Order import', 'reactive-chat' ), __( 'No API key: nothing is transferred.', 'reactive-chat' ) );
+				$rows[] = self::row( 'error', __( 'Order import', 'reactive-chat' ), __( 'No API key: nothing is transferred.', 'reactive-chat' ), 'orders' );
 			} elseif ( null !== $check && ! $check['ok'] ) {
-				$rows[] = self::row( 'error', __( 'Order import', 'reactive-chat' ), self::dated( $check ) );
+				$rows[] = self::row( 'error', __( 'Order import', 'reactive-chat' ), self::dated( $check ), 'orders' );
 			} elseif ( is_array( $status ) && ! empty( $status['time'] ) ) {
-				$code = isset( $status['code'] ) ? (int) $status['code'] : 0;
-				$ok   = $code >= 200 && $code <= 299;
-				$text = sprintf(
+				$code   = isset( $status['code'] ) ? (int) $status['code'] : 0;
+				$ok     = $code >= 200 && $code <= 299;
+				$error  = isset( $status['error'] ) ? (string) $status['error'] : '';
+				$method = isset( $status['method'] ) ? (string) $status['method'] : '';
+				if ( '' === $error ) {
+					/* translators: 1: date and time, 2: HTTP method, 3: HTTP status code */
+					$text = sprintf( __( 'Last transfer: %1$s, %2$s, HTTP %3$d.', 'reactive-chat' ), self::when( (int) $status['time'] ), $method, $code );
+				} else {
 					/* translators: 1: date and time, 2: HTTP method, 3: HTTP status code, 4: error code */
-					__( 'Last transfer: %1$s, %2$s, HTTP %3$d %4$s', 'reactive-chat' ),
-					self::when( (int) $status['time'] ),
-					isset( $status['method'] ) ? (string) $status['method'] : '',
-					$code,
-					isset( $status['error'] ) ? (string) $status['error'] : ''
-				);
+					$text = sprintf( __( 'Last transfer: %1$s, %2$s, HTTP %3$d (%4$s).', 'reactive-chat' ), self::when( (int) $status['time'] ), $method, $code, $error );
+				}
 				if ( ! $ok && ! empty( $status['retry'] ) ) {
-					$text .= ' ' . __( '(will be retried)', 'reactive-chat' );
+					$text .= ' ' . __( 'The transfer will be retried.', 'reactive-chat' );
 				}
 				if ( null !== $check && ! empty( $check['workspace'] ) ) {
 					/* translators: %s: workspace name */
 					$text .= ' ' . sprintf( __( 'Workspace: %s.', 'reactive-chat' ), (string) $check['workspace'] );
 				}
-				$rows[] = self::row( $ok ? 'ok' : 'error', __( 'Order import', 'reactive-chat' ), $text );
+				$rows[] = self::row( $ok ? 'ok' : 'error', __( 'Order import', 'reactive-chat' ), $text, 'orders' );
 			} elseif ( null !== $check ) {
-				$rows[] = self::row( 'ok', __( 'Order import', 'reactive-chat' ), self::dated( $check ) . ' ' . __( 'No transfer yet.', 'reactive-chat' ) );
+				$rows[] = self::row( 'ok', __( 'Order import', 'reactive-chat' ), self::dated( $check ) . ' ' . __( 'No transfer yet.', 'reactive-chat' ), 'orders' );
 			} else {
-				$rows[] = self::row( 'warning', __( 'Order import', 'reactive-chat' ), __( 'Set up, key not checked yet. Use "Check API key".', 'reactive-chat' ) );
+				$rows[] = self::row( 'warning', __( 'Order import', 'reactive-chat' ), __( 'Set up, key not checked yet. Use "Check API key".', 'reactive-chat' ), 'orders' );
 			}
 		} else {
-			$rows[] = self::row( 'off', __( 'Order import', 'reactive-chat' ), __( 'Off.', 'reactive-chat' ) );
+			$rows[] = self::row( 'off', __( 'Order import', 'reactive-chat' ), __( 'Off.', 'reactive-chat' ), 'orders' );
 		}
 		return $rows;
 	}
@@ -355,13 +356,15 @@ final class Reactive_Chat_Diagnostics {
 	 * @param string $state ok|warning|error|off.
 	 * @param string $label Label.
 	 * @param string $text  Text.
+	 * @param string $area  Setup step the row belongs to: widget, identity, orders or empty.
 	 * @return array
 	 */
-	private static function row( $state, $label, $text ) {
+	private static function row( $state, $label, $text, $area = '' ) {
 		return array(
 			'state' => $state,
 			'label' => $label,
 			'text'  => $text,
+			'area'  => $area,
 		);
 	}
 
