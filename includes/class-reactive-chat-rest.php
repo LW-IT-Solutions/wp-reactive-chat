@@ -172,6 +172,9 @@ final class Reactive_Chat_Rest {
 		if ( null === $data ) {
 			return new WP_Error( 'rc_bad_json', __( 'The request body is not valid JSON.', 'reactive-chat' ), array( 'status' => 400 ) );
 		}
+		if ( ! Reactive_Chat_Nonce::valid( $data['nonce'] ) ) {
+			return new WP_Error( 'rc_bad_nonce', __( 'Missing or invalid nonce.', 'reactive-chat' ), array( 'status' => 400 ) );
+		}
 		if ( ! Reactive_Chat_Nonce::claim( $data['nonce'] ) ) {
 			return new WP_Error( 'rc_replay', __( 'This request was already processed.', 'reactive-chat' ), array( 'status' => 409 ) );
 		}

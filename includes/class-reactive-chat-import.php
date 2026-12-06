@@ -57,6 +57,9 @@ final class Reactive_Chat_Import {
 	/** Orders per page of the bulk transfer. */
 	const BULK_PAGE = 100;
 
+	/** User being deleted from the whole network (multisite), else 0. */
+	private static $network_delete = 0;
+
 	/** Set hooks. */
 	public static function init() {
 		add_action( 'woocommerce_new_order', array( __CLASS__, 'on_order' ), 20, 2 );
@@ -67,6 +70,8 @@ final class Reactive_Chat_Import {
 		add_action( 'woocommerce_untrash_order', array( __CLASS__, 'on_order_removed' ), 20, 1 );
 		add_action( 'woocommerce_before_delete_order', array( __CLASS__, 'on_before_delete' ), 20, 2 );
 		add_action( 'delete_user', array( __CLASS__, 'on_delete_user' ), 10, 1 );
+		add_action( 'wpmu_delete_user', array( __CLASS__, 'on_network_delete_user' ), 10, 1 );
+		add_action( 'remove_user_from_blog', array( __CLASS__, 'on_remove_user_from_site' ), 10, 1 );
 		add_action( self::HOOK_PUT, array( __CLASS__, 'run_put' ), 10, 2 );
 		add_action( self::HOOK_DELETE, array( __CLASS__, 'run_delete' ), 10, 2 );
 		add_action( self::HOOK_BULK, array( __CLASS__, 'run_bulk' ), 10, 1 );
@@ -157,6 +162,32 @@ final class Reactive_Chat_Import {
 	 */
 	public static function on_delete_user( $user_id ) {
 		self::queue_delete( (int) $user_id );
+	}
+
+	/**
+	 * Multisite: a user is deleted from the whole network. delete_user does not
+	 * fire then; wpmu_delete_user() removes the user from each of their sites
+	 * first (remove_user_from_blog, already switched to that site), and there
+	 * the DELETE is queued for the site whose orders were transferred.
+	 *
+	 * @param int $user_id User.
+	 */
+	public static function on_network_delete_user( $user_id ) {
+		self::$network_delete = (int) $user_id;
+	}
+
+	/**
+	 * Multisite: the user is removed from one site. Only acts while that user
+	 * is being deleted from the network; removing a user from a single site
+	 * alone sends nothing.
+	 *
+	 * @param int $user_id User.
+	 */
+	public static function on_remove_user_from_site( $user_id ) {
+		$user_id = (int) $user_id;
+		if ( $user_id > 0 && $user_id === self::$network_delete ) {
+			self::queue_delete( $user_id );
+		}
 	}
 
 	// ---------------------------------------------------------------------

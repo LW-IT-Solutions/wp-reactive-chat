@@ -2,31 +2,31 @@
 Contributors: lwitsolutions
 Tags: live chat, ai chatbot, woocommerce, customer support, order status
 Requires at least: 6.5
-Tested up to: 7.2
+Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Live chat with an AI assistant for WooCommerce. Answers "Where is my order?" for signed-in customers - only ever with their own orders.
+Live chat with an AI assistant for WooCommerce. Answers "Where is my order?" for signed-in customers with their own orders.
 
 == Description ==
 
 reactive.chat is a live chat with an AI assistant and human agents. This plugin connects it to your WooCommerce shop:
 
 * **Chat widget in your shop.** Paste the site key of your reactive.chat project and the chat appears on every page. Position, colour scheme, a hidden chat button for your own links and an option to keep the chat off the checkout page are set right here.
-* **Recognises signed-in customers.** With the identity secret of your project, the plugin signs the WordPress user ID of every signed-in user on every page view of the shop (valid for one hour) - customers, and also shop staff who visit the shop while signed in. The secret never appears in the page.
+* **Recognises signed-in customers.** With the identity secret of your project, the plugin signs the WordPress user ID of every signed-in user on every page view of the shop (valid for one hour) - customers, and also shop staff who visit the shop while signed in. The secret is not printed in the page.
 * **Order questions answered from your shop.** "Where is my parcel?", "Has my invoice been paid?", "What was in my last order?" - the assistant answers with the orders of the signed-in customer who is asking, and with nobody else's.
-* **You decide every field.** Order number, date, status, total, product names and quantities, carrier, tracking number, shipping status, invoice number and payment status. City and postcode only if you switch them on. Names, street addresses, phone numbers, payment data, customer notes and line item meta never leave the shop. E-mail addresses leave the shop only if a developer enables the filter `reactive_chat_ident_email` (see below).
+* **You decide every field.** Order number, date, status, total, product names and quantities, carrier, tracking number, shipping status, invoice number and payment status. City and postcode only if you switch them on. Names, street addresses, phone numbers, payment data, customer notes and line item meta are never part of the order data this plugin sends. The e-mail address of a signed-in customer is sent to reactive.chat only if a developer enables the filter `reactive_chat_ident_email` (see below).
 * **Consent built in.** Either the widget asks your consent platform itself (IAB TCF v2 or consented.eu), or the plugin loads it only after consent - through the consent source you choose: the WP Consent API, an IAB TCF v2 platform or a JavaScript signal of your site.
 * **Private pages stay private.** With the setting "Private pages" (on by default) the assistant does not read the page text on the cart, checkout, My Account and order confirmation pages.
 * **Status and tests.** The settings page shows what works and what is missing, tests the customer data endpoint with a signed request and checks the API key.
 
 = Two ways to get order data into the chat =
 
-* **On request (recommended):** reactive.chat calls a signed endpoint of your shop for each question. Nothing is stored at reactive.chat.
-* **Import:** your shop pushes the latest ten orders of a customer to reactive.chat whenever an order changes, in the background through the WooCommerce Action Scheduler. Stored encrypted there and deleted after 90 days at the latest.
+* **On request (recommended):** reactive.chat calls a signed endpoint of your shop for each question. The plugin does not push order data to reactive.chat in this mode.
+* **Import:** your shop pushes the latest ten orders of a customer to reactive.chat whenever an order changes, in the background through the WooCommerce Action Scheduler. According to reactive.chat, imported data is stored encrypted and deleted after 90 days at the latest.
 
 Order data in the chat requires a paid plan at reactive.chat. The chat widget itself works with every plan.
 
@@ -34,8 +34,8 @@ Order data in the chat requires a paid plan at reactive.chat. The chat widget it
 
 * reactive.chat asks the endpoint only for a visitor whose user ID this shop has signed (HMAC with the identity secret, with an expiry time). reactive.chat checks this signature on its servers; the endpoint itself trusts the user ID in a request signed with the endpoint secret.
 * Every request to the endpoint is signed with the endpoint secret, valid for five minutes and accepted only once. Only the signed request body is read; URL parameters and a logged-in WordPress session play no role.
-* Orders are read with `wc_get_orders()` for exactly that customer and checked once more against the customer ID. Guest orders are never returned. An order number from the chat is only a filter within the customer's own orders.
-* Every answer is built field by field from a fixed list (allow list). Whatever other plugins store in order meta cannot slip through.
+* Orders are read with `wc_get_orders()` for exactly that customer and checked once more against the customer ID. Guest orders are not returned. An order number from the chat is only a filter within the customer's own orders.
+* Every answer is built field by field from a fixed list (allow list). Data that other plugins store in order meta is not sent unless it matches a field of this list.
 
 = For developers =
 
@@ -51,13 +51,13 @@ Supported out of the box: WooCommerce Shipment Tracking, Advanced Shipment Track
 
 == External services ==
 
-This plugin connects your shop to **reactive.chat**, a chat service operated by LW IT Solutions, Lukas Wójcik. It only ever talks to reactive.chat and its subdomains: the addresses under Advanced accept only https and wss addresses on reactive.chat or one of its subdomains, and any other value is never used. Without a site key no widget is loaded, so visitors' browsers do not contact reactive.chat. Your shop itself contacts reactive.chat only as described under 3.
+This plugin connects your shop to **reactive.chat**, a chat service operated by LW IT Solutions, Lukas Wójcik. It talks only to reactive.chat and its subdomains: the addresses under Advanced accept only https and wss addresses on reactive.chat or one of its subdomains, and any other value is not used. Without a site key no widget is loaded, so visitors' browsers do not contact reactive.chat. Your shop itself contacts reactive.chat only as described under 3.
 
 **1. Chat widget (visitors' browsers)**
 
 * What: the widget script `loader.js` and the chat core are loaded from `https://cdn.reactive.chat`. The chat itself runs over a WebSocket connection to `wss://ws.reactive.chat` (fallback over HTTPS to `https://ws.reactive.chat` when a network blocks WebSockets). If you set other reactive.chat addresses under Advanced, those are used instead.
 * When: on every page of the shop once a site key is set. In the consent mode "Only after consent" only after the chosen consent source reports consent (with an IAB TCF v2 platform also when it reports that the GDPR does not apply to the visitor). Not on the checkout page if you choose so.
-* Data: the visitor's IP address and browser data (as with every web request), the site key, the address of the page, messages the visitor writes, and - unless switched off - the visible text of the page so the assistant can answer questions about it (never on cart, checkout, My Account and order confirmation pages if "Private pages" is on). For signed-in users (customers, and shop staff visiting the shop) and only with an identity secret: the WordPress user ID with a signature and an expiry time; the e-mail address only if a developer switches it on with the filter `reactive_chat_ident_email`.
+* Data: the visitor's IP address and browser data (as with every web request), the site key, the address of the page, messages the visitor writes, and - unless switched off - the visible text of the page so the assistant can answer questions about it (not on cart, checkout, My Account and order confirmation pages if "Private pages" is on). For signed-in users (customers, and shop staff visiting the shop) and only with an identity secret: the WordPress user ID with a signature and an expiry time; the e-mail address only if a developer switches it on with the filter `reactive_chat_ident_email`.
 
 **2. Customer data endpoint (reactive.chat servers -> your shop)**
 
@@ -68,7 +68,7 @@ This plugin connects your shop to **reactive.chat**, a chat service operated by 
 **3. Import API (your shop -> reactive.chat)**
 
 * What: `PUT` and `DELETE` requests to `https://reactive.chat/v1/kundendaten/{user ID}` (with `?project_id=` and the number if you enter a project ID) with your API key; `GET https://reactive.chat/v1/me` when you press "Check API key". If you set another reactive.chat address under Advanced, it is used instead of `https://reactive.chat`.
-* When: `PUT` only in the modes "Import" or "Both" with a saved API key: in the background after an order is created, changed, trashed, restored, moved to another customer or deleted, and when you press "Transfer all customers now". `DELETE` in every mode as long as an API key is saved, but only for a user whose orders this shop has transferred before: when that WordPress user is deleted or a personal data erasure request for them is processed. `GET /v1/me` only when you press "Check API key".
+* When: `PUT` only in the modes "Import" or "Both" with a saved API key: in the background after an order is created, changed, trashed, restored, moved to another customer or deleted, and when you press "Transfer all customers now". `DELETE` in every mode as long as an API key is saved, but only for a user whose orders this shop has transferred before: when that WordPress user is deleted (on a multisite network also when the user is deleted in the network admin, if this plugin is loaded there, that is active on the main site or network-wide) or a personal data erasure request for them is processed. `GET /v1/me` only when you press "Check API key".
 * Data: the WordPress user ID and the switched-on fields of that customer's latest ten orders (PUT), only the user ID (DELETE); the API key goes with every request as `Authorization` and `X-Api-Key` header. The key check sends only the API key.
 
 Service links: [Terms of Service](https://reactive.chat/en/p/terms-of-service), [Privacy Policy](https://reactive.chat/en/p/privacy-policy), [Data Processing Agreement](https://reactive.chat/en/p/data-processing-agreement), [Imprint](https://reactive.chat/en/p/imprint).
@@ -84,6 +84,17 @@ Service links: [Terms of Service](https://reactive.chat/en/p/terms-of-service), 
 
 The customer data endpoint must be reachable via https on port 443 without redirects.
 
+= How to use =
+
+All settings are on one page: **WooCommerce > reactive.chat**.
+
+1. The card **Getting started** lists the setup steps and which of them are done. **Status** shows what works and what is missing.
+2. **Chat widget:** paste the **Site key** and choose **Position**, **Colour scheme**, whether to hide the chat button and whether to load the chat on the checkout page. Click **Save changes**. Open any page of your shop: the chat button appears.
+3. **Privacy and consent:** under **Loading the widget** choose **Automatic** or **Only after consent**; for the second, choose the **Consent source** (and for the WP Consent API the **Consent category**). Keep **Private pages** switched on so that the page text of cart, checkout and My Account is not shared.
+4. **Signed-in customers:** paste the **Identity secret** from your reactive.chat project and save.
+5. **Order data in the chat:** choose the **Mode**. For "On request", copy the **Endpoint address** into your reactive.chat project, paste the **Endpoint secret** here, save and click **Test endpoint** under Status. For "Import" or "Both", paste an **API key**, click **Check API key** and, under Import, **Transfer all customers now**. Under **Fields that may leave this shop** switch on or off the order fields.
+6. Ask a question in the chat while signed in as a customer with an order, for example "Where is my order?". The assistant answers with the switched-on fields of that customer's orders.
+
 == Frequently Asked Questions ==
 
 = Do I need a reactive.chat account? =
@@ -92,11 +103,11 @@ Yes. The plugin connects your shop to the reactive.chat service. The chat widget
 
 = Can a visitor see someone else's order by typing its number? =
 
-No. reactive.chat asks your shop only for the user ID your shop has signed for this visitor (reactive.chat checks that signature), and the endpoint answers only requests signed with your endpoint secret. A number from the chat is only a filter within the orders of the signed-in customer; someone else's number finds nothing. Guests never get order data.
+No. reactive.chat asks your shop only for the user ID your shop has signed for this visitor (reactive.chat checks that signature), and the endpoint answers only requests signed with your endpoint secret. A number from the chat is only a filter within the orders of the signed-in customer; someone else's number finds nothing. Guests get no order data.
 
 = Which order data reaches the assistant? =
 
-Only the fields switched on both in this plugin and in your reactive.chat project. Names, street addresses, e-mail addresses, phone numbers, bank and card data, dates of birth, passwords and tax or ID numbers can never be switched on as order fields.
+Only the fields switched on both in this plugin and in your reactive.chat project. Names, street addresses, e-mail addresses, phone numbers, bank and card data, dates of birth, passwords and tax or ID numbers cannot be switched on as order fields.
 
 = Does the plugin store visitor data in WordPress? =
 
@@ -116,7 +127,7 @@ Yes. Orders are read only through the WooCommerce order API, and the plugin adds
 
 = What happens to imported data when I uninstall the plugin? =
 
-Deactivating the plugin removes its pending jobs; uninstalling also removes its settings and user options. Imported order data at reactive.chat expires after 90 days at the latest; you can empty it at once in your reactive.chat project.
+Deactivating the plugin removes its pending jobs; uninstalling also removes its settings and user options. According to reactive.chat, imported order data expires there after 90 days at the latest; you can empty it at once in your reactive.chat project.
 
 == Screenshots ==
 
@@ -126,6 +137,12 @@ Deactivating the plugin removes its pending jobs; uninstalling also removes its 
 4. The chat widget in the shop.
 
 == Changelog ==
+
+= 1.2.2 =
+* Readme: a "How to use" section, neutral wording and Tested up to 7.1.
+* Multisite: deleting a user in the network admin also removes their imported data at reactive.chat.
+* Customer data endpoint: a missing or malformed nonce returns 400 "Missing or invalid nonce." instead of 409.
+* Help text: names, addresses, phone numbers, payment data and customer notes are described as never part of the order data the plugin sends.
 
 = 1.2.1 =
 * Status: the order import line ends with a full stop before the workspace name, and an error code is shown in brackets.
@@ -170,6 +187,9 @@ Deactivating the plugin removes its pending jobs; uninstalling also removes its 
 * First public release: chat widget, signed identity of signed-in customers, signed customer data endpoint, import through the Action Scheduler, field selection, consent modes (WP Consent API, IAB TCF v2, JavaScript signal), private pages, status overview with endpoint test and API key check, privacy policy text, personal data eraser, HPOS and Cart/Checkout blocks compatibility.
 
 == Upgrade Notice ==
+
+= 1.2.2 =
+Clearer readme, a clearer endpoint error for a missing nonce, and on multisite the imported data is also removed when a user is deleted in the network admin.
 
 = 1.2.1 =
 Small display fixes on the settings page: status line, getting started steps, example order, checkbox labels and phone layout. No change to what is sent.
